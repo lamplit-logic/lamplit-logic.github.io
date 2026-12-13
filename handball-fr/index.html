@@ -157,11 +157,11 @@ svg.field{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 <script>
 {
 const TYPES={jump:'בניתור',stand:'בעמידה',fast:'מתפרצת',pen:'פנדל'};
-const STYLES={reg:'רגילה',bounce:'מוקפצת',lob:'קשת',spin:'סיבוב'};
-const SITS={'66':'6 נגד 6',up:'יתרון שלהם',down:'חיסרון שלהם',empty:'שער ריק'};
+const STYLES={reg:'רגילה',bounce:'מוקפצת',lob:'קשת',spin:'סיבוב',legs:'בין הרגליים'};
+const SITS={'66':'שוויון שחקנים',up:'יתרון שלהם',down:'חיסרון שלהם',empty:'שער ריק'};
 const TECH={hand:'יד',leg:'רגל',split:'פיצול',body:'גוף'},WHY={fake:'זייפו אותי',screen:'מוסתר',early:'יצאתי מוקדם',late:'איחרתי',good:'זריקה טובה'};
 const ROLES={LW:'כנף שמאל',LB:'שמאלי',CB:'מרכז',RB:'ימני',RW:'כנף ימין',PV:'פיבוט'};
-const BANDS={'6':'6 מטר','69':'בין 6 ל-9','9':'9 מטר'};
+const BANDS={'6':'6 מטר','69':'בין 6-9 מטר','9':'9+ מטר'};
 const SIDES={L:'שמאל',C:'מרכז',R:'ימין'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -437,7 +437,7 @@ For EVERY shot return one object. Coordinates, as seen in the drawing:
 - goal_y: 0 = crossbar, 1 = floor; negative if over the bar.
 - result: "goal", "save", or "out". If a dot is filled it is usually a goal, an empty circle a save; '+' = save, '-' = goal; an X or a point outside the frame = out. If unsure use "save".
 - type: "jump" (A / בניתור), "stand" (B / בעמידה), "fast" (C / מתפרצת / fast break), "pen" (D / penalty / 7m). Default "jump".
-- style: "reg", "bounce" (bounced), "lob", "spin". Default "reg".
+- style: "reg", "bounce" (bounced), "lob", "spin", "legs" (between the goalkeeper's legs). Default "reg".
 - number: the player's jersey number if written, else null; name: the name as written, else null.
 - note: short text written next to the shot, else "".
 Return only JSON: {"shots":[...]} in the order the shots appear.`}

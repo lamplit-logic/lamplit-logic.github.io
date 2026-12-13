@@ -343,6 +343,7 @@ function vHome(){
    <a class="tile" href="#teams"><span class="ic">2</span><span><b>להתכונן ליריבה</b><small>בוחרים קבוצה ורואים לאן כל שחקן זורק, עם מסקנות.</small></span></a>
    <a class="tile" href="#me"><span class="ic">3</span><span><b>הסטטיסטיקה שלי</b><small>כמה עצרת, אחוז עצירה, ומאיפה הכי קשה לך.</small></span></a>
    <button class="tile" id="help2"><span class="ic">?</span><span><b>איך משתמשים</b><small>סיור קצר שמראה כל מסך.</small></span></button>
+   <button class="tile" id="xfer"><span class="ic">⇅</span><span><b>גיבוי וייבוא</b><small>להכניס רישום שקיבלת כקוד, או לגבות את הנתונים שלך.</small></span></button>
    <button class="tile" id="a2hs"><span class="ic">📲</span><span><b>להוסיף למסך הבית</b><small>שייפתח בלחיצה אחת, כמו אפליקציה.</small></span></button></div>`;
 }
 function vTeams(){
@@ -601,6 +602,20 @@ function editShot(key,id){
     const fi=f.querySelector('#efile');if(fi)fi.onchange=()=>fi.files[0]&&upload(fi.files[0],t,f.querySelector('#eupl'));
   });
 }
+const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return 'GK1.'+btoa(b)};
+function dec(c){c=c.trim().replace(/\s+/g,'');if(!c.startsWith('GK1.'))throw 0;const b=atob(c.slice(4));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0))))}
+function importData(o){let n=0,first=null;
+  for(const[k,c] of Object.entries(o.charts||{})){if(!c||!gameById(c.game)||!Array.isArray(c.shots))continue;const cur=S.charts[k]??={game:c.game,team:c.team,shots:[]};const ids=new Set(cur.shots.map(s=>s.id));
+    for(const s of c.shots){if(!s||!TYPES[s.type]||!['+','-','o'].includes(s.res))continue;const x={...s,id:s.id||uid()};if(ids.has(x.id))continue;cur.shots.push(x);n++}
+    if(c.mine)cur.mine=true;if(c.done)cur.done=true;save('charts',k);first??=k}
+  for(const[k,v] of Object.entries(o.over||{})){if(!S.over[k]&&v&&typeof v==='object'){S.over[k]=v;if(v.custom)S.P[k]={...v,id:k};save('players',k)}}
+  return{n,first}}
+function xferDialog(){
+  const code=enc({charts:S.charts,over:S.over});
+  dialog(`<h2>גיבוי וייבוא</h2><label for="imp">קיבלת קוד רישום (מתחיל ב-GK1.)? הדבק אותו כאן:</label><textarea id="imp" rows="4" placeholder="GK1...."></textarea><p class="mute" id="impmsg"></p>
+  <details style="margin-top:10px"><summary>גיבוי: הקוד של כל הנתונים שלך</summary><p class="mute">שמור אותו (למשל בהודעה לעצמך). הדבקה שלו כאן בטלפון אחר מעבירה את כל הרישומים.</p><textarea id="exp" rows="3" readonly>${esc(code)}</textarea><button type="button" class="btn" id="cpy" style="margin-top:6px">העתקה</button></details>`,
+  f=>{const v=f.querySelector('#imp').value;if(!v.trim())return;let o;try{o=dec(v)}catch(e){toast('הקוד לא תקין');return}const r=importData(o);toast(r.n?`נוספו ${r.n} זריקות`:'לא נמצאו זריקות חדשות');if(r.first){S.chart=r.first;S.view='log';location.hash='log';route()}},
+  f=>{f.querySelector('#cpy').onclick=()=>{const t=f.querySelector('#exp');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('הועתק'),()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}}})}
 function delShot(key,id){const c=S.charts[key];if(!c)return;c.shots=(c.shots||[]).filter(s=>s.id!==id);save('charts',key);toast('הזריקה נמחקה')}
 async function upload(file,target,el){
   if(!S.assets)return;el.textContent='מעלה…';
@@ -642,6 +657,7 @@ app.onclick=e=>{
   if(d.logt!=null){S.logT=d.logt?+d.logt:null;S.pick=true;scrollTo(0,0);return route()}
   if(t.id==='chgame'){S.chart=null;S.pick=true;S.logT=null;scrollTo(0,0);return route()}
   if(t.id==='help2')return intro();
+  if(t.id==='xfer')return xferDialog();
   if(t.id==='a2hs'){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);dialog(`<h2>להוסיף למסך הבית</h2>${ios?`<ol style="font-size:17px;line-height:1.7;padding-inline-start:20px"><li>פתח את הקישור ב-<b>Safari</b>.</li><li>לחץ על כפתור השיתוף (ריבוע עם חץ למעלה) בתחתית המסך.</li><li>גלול ולחץ <b>"הוספה למסך הבית"</b>, ואז <b>"הוסף"</b>.</li></ol>`:`<ol style="font-size:17px;line-height:1.7;padding-inline-start:20px"><li>פתח את הקישור ב-<b>Chrome</b>.</li><li>לחץ על שלוש הנקודות ⋮ למעלה.</li><li>לחץ <b>"הוספה למסך הבית"</b> (או "התקנת אפליקציה"), ואז <b>"הוספה"</b>.</li></ol>`}<p class="mute">אחרי זה יופיע אייקון במסך הבית, והאפליקציה תיפתח ממנו ישר. הנתונים נשארים באותו טלפון.</p>`,()=>{});return}
   if(d.ci!=null){S.over.__me={...(S.over.__me||{}),ci:+d.ci};save('players','__me');applyTheme();return route()}
 };

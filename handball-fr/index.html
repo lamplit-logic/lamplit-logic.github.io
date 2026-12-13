@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1630">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="זריקות">
+<title>ProLigue – סטטיסטיקת זריקות</title>
+<meta name="claude:search" content="אפליקציה לשוער כדוריד בליגת ווינר: לכל קבוצה עם הלוגו שלה יש את השחקנים ואת מפת הזריקות של כל אחד. בוחרים משחק מלוח המשחקים של הליגה והגביע, ולכל זריקה לוחצים מאיפה במגרש היא נלקחה ולאן בשער היא הלכה, עם סוג הזריקה בצבע, סגנון, הצלה או גול, הערה וסרטון. Handball goalkeeper scouting shot chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3ee,#0b0d11);--card:light-dark(#fff,#171a21);--ink:light-dark(#14171c,#eef0ea);--mute:light-dark(#5d6470,#9ba2ad);--line:light-dark(#e1e3dc,#2a2f39);--blue:light-dark(#0a58d0,#6cb4ff);--acc:light-dark(#0a58d0,#5aa9ff);--onacc:light-dark(#fff,#0b1220);--lime:#4da3ff;--hdr:#0b1630;--floor:light-dark(#f3d29b,#4a3a22);--area:light-dark(#4f8fe6,#2f5fb0);--save:light-dark(#0f7b5a,#3fd09b);--goal:#e0301e;--jump:#2563eb;--stand:#7c3aed;--fast:#ea580c;--pen:#db2777}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--hdr);color:#fff;padding:14px 16px 12px;border-bottom:4px solid var(--lime)}
+.top{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:25px;line-height:1.05;font-weight:900;flex:1;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+header h1 .mk{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--lime);font-size:22px;transform:rotate(-6deg)}
+header h1 small{display:block;font-size:13px;font-weight:500;color:#aab1bb;letter-spacing:0}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1180px;margin:12px auto 0}
+nav button{background:#1f242d;border:0;color:#d5dae1;font:500 16px Rubik,sans-serif;padding:8px 16px;min-height:42px;border-radius:999px;cursor:pointer;flex:none}
+nav button[aria-current=true]{background:var(--lime);color:#12151b;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h2{font-size:24px;margin:0 0 4px;line-height:1.15;font-weight:900}
+h3{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 6px 18px -10px rgb(0 0 0/.18)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:999px;font-weight:500;min-height:44px;padding:8px 14px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--blue)}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 160px}
+.mute{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:6px 14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.chip.ty{border-color:var(--c);color:var(--c)}
+.chip.ty[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
+.pchip{flex-direction:column;gap:0;line-height:1.1;padding:6px 10px;min-width:64px;border-radius:12px}
+.pchip b{font-size:20px}.pchip small{font-size:12px;font-weight:400;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logo{width:40px;height:40px;object-fit:contain;flex:none}
+.logo.big{width:84px;height:84px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;font-weight:600;min-height:150px;justify-content:center;color:inherit;text-decoration:none}
+.tcard .logo{width:72px;height:72px}
+.tcard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.tcard{transition:transform .15s,border-color .15s;border-radius:20px!important}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:780px){.grid2{grid-template-columns:minmax(0,1fr)}}
+svg.court,svg.goalsvg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+.tap{cursor:crosshair}
+.ar{fill:transparent;cursor:pointer}.ar:hover{fill:rgb(255 255 255/.2)}.ar.on{fill:rgb(255 200 0/.5)}
+svg text{font-family:Rubik,sans-serif}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.res .ou{background:#64748b}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:flex;gap:14px;align-items:center;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;color:inherit;text-decoration:none;cursor:pointer;font:inherit;min-height:110px;box-shadow:0 6px 18px -10px rgb(0 0 0/.2)}
+.tile:hover{border-color:var(--acc)}.tile b{display:block;font-size:20px;font-weight:900}.tile small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.tile .ic{display:inline-grid;place-items:center;min-width:52px;height:52px;border-radius:16px;background:var(--acc);color:var(--onacc);font-size:24px;font-weight:900}
+.tile.big{grid-column:1/-1;background:var(--acc);border-color:var(--acc);color:var(--onacc)}.tile.big small{color:inherit;opacity:.85}.tile.big .logo{width:56px;height:56px;background:#fff;border-radius:14px;padding:4px}
+.sh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;margin:12px 0 8px;color:var(--mute)}.sh:first-child{margin-top:0}
+.sh span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font-size:14px;flex:none}
+.sh.on{color:var(--ink);font-size:18px}.sh.on span{background:var(--acc);color:var(--onacc)}.sh.ok span{background:var(--save);color:#fff}
+.sh .logo{width:32px;height:32px}
+.teams.sm{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.teams.sm .tcard{min-height:120px;font:inherit;font-weight:600;color:inherit}.teams.sm .tcard .logo{width:56px;height:56px}
+.gl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px}.gl-row>.mute{min-width:120px}.gl-vs{flex:1 1 200px;display:flex;align-items:center;gap:8px}.gl-vs .logo{width:32px;height:32px}.gl-row .score{font-size:16px;min-width:0}
+.sw-btn i{width:18px;height:18px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.themebar{padding:10px 14px}
+#tour{position:fixed;inset-inline:0;bottom:0;z-index:30;padding:10px;display:flex;justify-content:center;pointer-events:none}
+#tour .tin{pointer-events:auto;background:var(--hdr);color:#fff;border-radius:20px;padding:16px 18px;max-width:560px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.45);border:2px solid var(--lime)}
+#tour h3{margin:6px 0 4px;color:var(--lime);font-size:19px}#tour p{margin:0 0 12px;font-size:16px;line-height:1.5}#tour b{color:var(--lime)}
+#tour .btn{background:#1f242d;color:#fff;border-color:#3a414d}#tour .btn.pri{background:var(--lime);color:#0b1220;border-color:var(--lime)}
+.tbtns{display:flex;justify-content:space-between;gap:8px}.tdots{display:flex;gap:5px}.tdots i{width:8px;height:8px;border-radius:50%;background:#3a414d}.tdots i.on{background:var(--lime);width:20px;border-radius:4px}
+.tour-hi{position:relative;z-index:25;outline:4px solid var(--lime)!important;outline-offset:4px;border-radius:14px;box-shadow:0 0 0 9999px rgb(0 0 0/.55)!important}
+.x.sure{color:#fff;background:var(--goal);border-radius:8px;font-size:13px;padding:4px 8px}
+.dot.ou{background:var(--card);color:var(--mute);border-style:dashed}
+.amode{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.myc{background:light-dark(#fff7e6,#2a2412);border-radius:8px;padding:6px 8px;margin-top:6px;font-size:14px;text-align:start;white-space:pre-wrap}
+.res button{min-height:58px;border-radius:12px;border:0;font:800 20px Rubik;color:#fff;cursor:pointer}
+.res .sv{background:var(--save)}.res .gl{background:var(--goal)}
+.res button:disabled{opacity:.3;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;color:#fff;font-size:13px;font-weight:600;background:var(--c)}
+.dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:800;border:3px solid var(--c);background:var(--c);color:#fff}
+.dot.sv{background:var(--card);color:var(--c)}
+.plus{color:var(--save);font-weight:800}.minus{color:var(--goal);font-weight:800}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;min-width:40px;min-height:40px;font-size:18px}
+.kpis{display:flex;gap:22px;flex-wrap:wrap}.kpis div{min-width:70px}
+.big{font-size:32px;font-weight:800;line-height:1}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.prow{display:flex;gap:10px;align-items:center;text-align:start;width:100%}
+.num{display:inline-grid;place-items:center;min-width:40px;height:40px;border-radius:12px;background:var(--acc);color:var(--onacc);font-weight:900;flex:none}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.side{display:flex;align-items:center;gap:8px;font-weight:600}.side.l{justify-content:flex-end;text-align:end}
+.score{font-weight:800;font-size:20px;direction:ltr;text-align:center;min-width:64px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mute);align-items:center;margin-top:8px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.sw{width:14px;height:14px;border-radius:50%;background:var(--c);display:inline-block}
+.sw.o{background:none;border:3px solid var(--mute)}
+.banner{background:color-mix(in srgb,var(--lime) 14%,var(--card));border:1px solid color-mix(in srgb,var(--lime) 45%,var(--card));padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:15px}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(680px,96vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog form{padding:18px}
+.hd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hd>div{flex:1 1 200px}
+.toast{position:fixed;bottom:14px;inset-inline:14px;z-index:9;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:600;text-align:center}
+@media(max-width:600px){table{font-size:13px}.big{font-size:26px}.score{font-size:17px;min-width:50px}.side{font-size:14px}.logo.big{width:60px;height:60px}}
+svg.field{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;border-radius:10px}
+.scout{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sc{text-align:start;cursor:pointer;margin:0;display:flex;flex-direction:column;gap:8px;color:inherit;font:inherit}
+.sc:hover{border-color:var(--acc)}
+.sc .ar{pointer-events:none}
+.ins{margin:0;padding-inline-start:18px;font-size:14px;line-height:1.45}.ins li{margin-bottom:3px}
+.ins.lg{font-size:16px}.ins.lg li{margin-bottom:6px}
+.logwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+@media(max-width:800px){.logwrap{grid-template-columns:minmax(0,1fr)}}
+.lhd{padding:10px 14px}.lhd .logo{width:44px;height:44px}
+.kpis.sm{gap:12px;font-size:15px}.kpis.sm span{min-width:0}
+.step{margin:0 0 8px;font-weight:800;font-size:18px;text-align:center;color:var(--blue)}
+
+.chip.sm{min-height:38px;padding:4px 12px;font-weight:400}
+.chip:disabled{opacity:.4;cursor:default}
+.bar{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%}
+</style>
+</head>
+<body>
+<header><div class="top"><h1><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="9" fill="none" stroke="#12151b" stroke-width="2.2"/><path d="M3.5 9.5c3 1.2 6 1.2 8.5-.2s5.5-1.4 8.5-.2M3.5 14.5c3-1.2 6-1.2 8.5.2s5.5 1.4 8.5.2M12 3v18" fill="none" stroke="#12151b" stroke-width="1.8"/></svg></span><span>סטטיסטיקת זריקות<small>סקאוטינג לשוער</small></span></h1><button class="btn" id="help" aria-label="הסבר" style="margin-inline-start:auto;background:transparent;color:var(--lime);border-color:var(--lime);font-weight:700;min-height:38px">? הסבר</button></div>
+<nav id="nav"><button data-v="home">בית</button><button data-v="log">רישום משחק</button><button data-v="teams">הכנה ליריבה</button><button data-v="me">הסטטיסטיקה שלי</button></nav>
+</header>
+<main id="app"><p class="mute">טוען את נתוני הליגה…</p></main>
+<dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
+<script>
+{
+const TYPES={jump:'בניתור',stand:'בעמידה',fast:'מתפרצת',pen:'פנדל'};
+const STYLES={reg:'רגילה',bounce:'מוקפצת',lob:'קשת',spin:'סיבוב'};
+const ROLES={LW:'כנף שמאל',LB:'שמאלי',CB:'מרכז',RB:'ימני',RW:'כנף ימין',PV:'פיבוט'};
+const BANDS={'6':'6 מטר','69':'בין 6 ל-9','9':'9 מטר'};
+const SIDES={L:'שמאל',C:'מרכז',R:'ימין'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const[y,m,d]=String(s).split('-');return d+'/'+m+'/'+(y||'').slice(2)};
+const tc=t=>`var(--${TYPES[t]?t:'jump'})`;
+const NEWSEL=()=>({pid:null,type:'jump',style:'reg',c:null,g:null,a:null,note:'',v:'',vid:null,vname:''});
+const NEWF=()=>({types:[],styles:[],bands:[],area:null,game:'all'});
+const S={L:null,T:{},P:{},over:{},charts:{},db:null,assets:null,local:false,view:'home',team:null,logT:null,pick:false,pid:null,chart:null,
+  sel:NEWSEL(),f:NEWF(),gf:{comp:'all',team:'all',when:'next'}};
+
+/* ---------- geometry ----------
+   court: 20m x 13.5m at 20 units/m (x 0..400, y 0..270), goal line y=0, posts x=170..230.
+   goal (stored 300x200) is drawn enlarged above the court: x 80..320, y -200..-40. */
+const GX=80,GY=-200,GK=0.8;
+const gDraw=g=>({x:GX+g.x*GK,y:GY+g.y*GK});
+const PEN={x:200,y:140};
+const isOutG=g=>g&&(g.x<0||g.x>300||g.y<0);
+const onT=s=>s.res!=='o';
+function arrowSVG(a,c,col,w=2.6){if(!a||!c)return '';const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy);if(L<8)return '';const k=Math.min(40,L*.25),mx=(a.x+c.x)/2-dy/L*k,my=(a.y+c.y)/2+dx/L*k;const ex=c.x-(c.x-mx)/Math.hypot(c.x-mx,c.y-my)*9,ey=c.y-(c.y-my)/Math.hypot(c.x-mx,c.y-my)*9;const ux=(c.x-mx)/Math.hypot(c.x-mx,c.y-my),uy=(c.y-my)/Math.hypot(c.x-mx,c.y-my),h=11;const bx=ex-ux*h,by=ey-uy*h;
+  return `<path d="M${a.x},${a.y} Q${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="7 5" opacity=".85"/><polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(bx-uy*6).toFixed(1)},${(by+ux*6).toFixed(1)} ${(bx+uy*6).toFixed(1)},${(by-ux*6).toFixed(1)}" fill="${col}" opacity=".9"/>`}
+const xMark=(x,y,col,r=7)=>`<path d="M${x-r},${y-r}L${x+r},${y+r}M${x+r},${y-r}L${x-r},${y+r}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+function distOf(c){const ax=Math.abs(c.x-200);return ax<=30?c.y:Math.hypot(ax-30,c.y)}
+function bandOf(c){const d=distOf(c);return d<=145?'6':d<=172?'69':'9'}
+function sideOf(c){const ax=Math.abs(c.x-200),th=Math.atan2(ax,Math.max(c.y,0.01))*180/Math.PI;return th>62?(c.x<200?'LW':'RW'):th<22?'C':(c.x<200?'L':'R')}
+function areaOf(s){if(s.type==='pen')return 'P';if(!s.c)return '';const sd=sideOf(s.c);return sd.length===2?sd:sd+bandOf(s.c)}
+function bandOfShot(s){return s.type==='pen'?'P':s.c?bandOf(s.c):''}
+function areaName(a){if(!a)return '';if(a==='P')return 'פנדל';if(a==='LW')return 'כנף שמאל';if(a==='RW')return 'כנף ימין';return BANDS[a.slice(1)]+' · '+SIDES[a[0]]}
+function arcPath(r){const sx=170-r,s=sx>=0?[sx,0]:[0,+Math.sqrt(r*r-170*170).toFixed(1)],e=[400-s[0],s[1]];
+  return `M${s[0]},${s[1]} A${r},${r} 0 0 0 170,${r} L230,${r} A${r},${r} 0 0 0 ${e[0]},${e[1]} L${e[0]},0 L${s[0]},0 Z`}
+const ray=(deg,sg)=>{const r=800,a=deg*Math.PI/180;return `${(200+sg*Math.sin(a)*r).toFixed(1)},${(Math.cos(a)*r).toFixed(1)}`};
+const WEDGE={LW:`200,0 ${ray(62,-1)} -600,0`,L:`200,0 ${ray(22,-1)} ${ray(62,-1)}`,C:`200,0 ${ray(22,-1)} ${ray(22,1)}`,R:`200,0 ${ray(22,1)} ${ray(62,1)}`,RW:`200,0 ${ray(62,1)} 1000,0`};
+const ZONES=['LW','RW',...['L','C','R'].flatMap(s=>['6','69','9'].map(b=>s+b))];
+
+function fieldSVG(id,o={}){
+  const m=(n,inner,outer)=>`<mask id="${id}${n}">${outer?`<path d="${arcPath(outer)}" fill="#fff"/>`:`<rect x="-20" y="-20" width="440" height="320" fill="#fff"/>`}${inner?`<path d="${arcPath(inner)}" fill="#000"/>`:''}</mask>`;
+  const zones=o.areas?ZONES.map(z=>{const w=z.length===2&&z[1]==='W'?z:z[0],b=w===z?'':z.slice(1);
+    return `<polygon class="ar${o.area===z?' on':''}" data-area="${z}" points="${WEDGE[w]}"${b?` mask="url(#${id}${b==='6'?'m6':b==='69'?'m69':'m9'})"`:''}><title>${areaName(z)}</title></polygon>`}).join(''):'';
+  return `<svg class="field${o.tap?' tap':''}" id="${id}" viewBox="-12 -232 424 514" role="img" aria-label="שער ומגרש">
+  <defs>${m('m6',0,145)}${m('m69',145,172)}${m('m9',172,0)}<clipPath id="${id}cl"><rect x="0" y="0" width="400" height="270"/></clipPath>
+  <pattern id="${id}st" width="32" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#e0301e"/><rect x="16" width="16" height="12" fill="#fff"/></pattern>
+  <pattern id="${id}sv" width="12" height="32" patternUnits="userSpaceOnUse"><rect width="12" height="16" fill="#e0301e"/><rect y="16" width="12" height="16" fill="#fff"/></pattern>
+  <pattern id="${id}net" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0,0 L14,14 M14,0 L0,14" stroke="light-dark(#c2cbda,#33405e)" stroke-width="1"/></pattern></defs>
+  <rect x="-12" y="-232" width="424" height="514" fill="var(--card)"/>
+  <rect x="${GX}" y="${GY}" width="240" height="160" fill="light-dark(#f8fafc,#0f1729)"/><rect x="${GX}" y="${GY}" width="240" height="160" fill="url(#${id}net)"/>
+  ${o.heat||''}
+  <path d="M160,-200V-40M240,-200V-40M80,-146.7H320M80,-93.3H320" stroke="light-dark(#a3afc2,#46557a)" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <rect x="68" y="-212" width="264" height="12" fill="url(#${id}st)"/><rect x="68" y="-200" width="12" height="161" fill="url(#${id}sv)"/><rect x="320" y="-200" width="12" height="161" fill="url(#${id}sv)"/>
+  <line x1="40" y1="-38" x2="360" y2="-38" stroke="light-dark(#64748b,#8090b0)" stroke-width="3"/>
+  <text x="200" y="-218" font-size="12" text-anchor="middle" fill="var(--mute)">השער מצד הזורק</text><text x="30" y="-120" font-size="11" text-anchor="middle" fill="var(--mute)">החוצה</text><text x="370" y="-120" font-size="11" text-anchor="middle" fill="var(--mute)">החוצה</text>
+  <rect x="0" y="0" width="400" height="270" fill="var(--floor)"/>
+  <path d="${arcPath(120)}" fill="var(--area)"/>
+  <g clip-path="url(#${id}cl)">${zones}</g>
+  <path d="${arcPath(180).replace(/ L[^A]*Z$/,'')}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 11"/>
+  <path d="${arcPath(120).replace(/ L[^A]*Z$/,'')}" fill="none" stroke="#fff" stroke-width="5"/>
+  <line x1="185" y1="140" x2="215" y2="140" stroke="#fff" stroke-width="6"/>
+  <rect x="0" y="0" width="400" height="270" fill="none" stroke="#fff" stroke-width="5"/>
+  <rect x="168" y="-8" width="64" height="8" fill="#fff" stroke="var(--goal)" stroke-width="3"/>
+  <text x="240" y="145" font-size="13" fill="#fff" text-anchor="middle" font-weight="800">7</text>
+  <text x="200" y="208" font-size="13" fill="light-dark(#7a5a2a,#e8d2a8)" text-anchor="middle" font-weight="800">9</text>
+  <text x="200" y="104" font-size="13" fill="#fff" text-anchor="middle" font-weight="800">6</text>
+  ${o.zs?zoneStatsSVG(o.zs):''}${o.gs?goalStatsSVG(o.gs):''}${o.lines||''}${o.marks||''}</svg>`;
+}
+const ZC={LW:[28,55],RW:[372,55],L6:[92,112],L69:[52,168],L9:[60,232],C6:[200,92],C69:[200,160],C9:[200,232],R6:[308,112],R69:[348,168],R9:[340,232],P:[200,140]};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const svCol=p=>`hsl(${Math.round(p*1.2)} 70% 42%)`;
+function zoneStatsSVG(zs){return Object.entries(zs).filter(([z])=>z!=='P'&&ZC[z]).map(([z,v])=>{const[x,y]=ZC[z],p=pct(v.sv,v.n);return `<g><rect x="${x-34}" y="${y-17}" width="68" height="34" rx="9" fill="${svCol(p)}" opacity=".92"/><text x="${x}" y="${y-2}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">${p}%</text><text x="${x}" y="${y+12}" font-size="10.5" fill="#fff" text-anchor="middle">${v.sv}/${v.n}</text><title>${areaName(z)}: ${v.sv} עצירות מתוך ${v.n}</title></g>`}).join('')}
+function goalStatsSVG(gs){return Object.entries(gs).map(([k,v])=>{const[c,r]=k.split('_').map(Number),x=GX+c*80+40,y=GY+r*53.33+27,p=pct(v.sv,v.n);return `<g><rect x="${x-36}" y="${y-21}" width="72" height="42" rx="8" fill="${svCol(p)}" opacity=".9"/><text x="${x}" y="${y}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${p}%</text><text x="${x}" y="${y+15}" font-size="11" fill="#fff" text-anchor="middle">${v.sv}/${v.n}</text></g>`}).join('')}
+function shotLines(sh,o={}){
+  return sh.map(s=>{const c=s.type==='pen'?PEN:s.c,g=s.g&&gDraw(s.g);if(!g)return '';const col=tc(s.type),goal=s.res==='-',out=s.res==='o',fa=o.faint?' opacity=".28"':'';
+    return `<g${fa}>${c?`<line x1="${c.x}" y1="${c.y}" x2="${g.x}" y2="${g.y}" stroke="${col}" stroke-width="${o.faint?2:2.6}" opacity=".8"${out?' stroke-dasharray="3 5"':''}/><circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${col}"/>`:''}${c&&s.a?arrowSVG(s.a,c,col,o.faint?1.8:2.4):''}
+    ${out?xMark(g.x,g.y,col,o.num?9:7):`<circle cx="${g.x}" cy="${g.y}" r="${o.num?10:7}" fill="${goal?col:'var(--card)'}" stroke="${col}" stroke-width="3.5"/>`}${o.num&&s.n&&!out?`<text x="${g.x}" y="${g.y+4}" font-size="11" font-weight="800" text-anchor="middle" fill="${goal?'#fff':col}">${s.n}</text>`:''}${o.num&&s.n&&out?`<text x="${g.x}" y="${g.y-12}" font-size="11" font-weight="800" text-anchor="middle" fill="${col}">${s.n}</text>`:''}
+    <title>${esc(TYPES[s.type])} · ${esc(areaName(areaOf(s)))} · ${goal?'גול':out?'מחוץ למסגרת':o.me?'הצלה':'החטאה'}</title></g>`}).join('');
+}
+function heatOf(sh){
+  const hc={};for(const s of sh)if(s.g&&onT(s)&&!isOutG(s.g)){const k=Math.min(2,Math.floor(s.g.x/100))+'_'+Math.min(2,Math.floor(s.g.y/66.67));hc[k]=(hc[k]||0)+1}
+  const mx=Math.max(1,...Object.values(hc));
+  return Object.entries(hc).map(([k,n])=>{const[c,r]=k.split('_').map(Number);return `<rect x="${GX+c*80}" y="${(GY+r*53.33).toFixed(1)}" width="80" height="53.4" fill="var(--fast)" opacity="${(0.06+0.28*n/mx).toFixed(2)}"/>`}).join('');
+}
+const marker=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="var(--fast)" stroke-width="4"/><circle cx="${x}" cy="${y}" r="4" fill="var(--fast)"/>`;
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y}}
+// a tap on the combined picture: returns {kind:'g'|'c', pt}
+function readTap(svg,e){const p=svgPt(svg,e);
+  if(p.y<-20){return{kind:'g',pt:{x:Math.round(Math.max(-60,Math.min(360,(p.x-GX)/GK))),y:Math.round(Math.max(-40,Math.min(200,(p.y-GY)/GK)))}}}
+  return{kind:'c',pt:{x:Math.round(Math.max(0,Math.min(400,p.x))),y:Math.round(Math.max(0,Math.min(270,p.y)))}}}
+
+/* ---------- insights (goalkeeper's point of view: left of the picture is the keeper's right) ---------- */
+const H=g=>g.x<100?'R':g.x>200?'L':'C', V=g=>g.y<66.7?'hi':g.y>133.3?'lo':'mid';
+const HN={R:'לימין שלך',L:'לשמאל שלך',C:'לאמצע'},VN={hi:'גבוה',mid:'בגובה אמצע',lo:'נמוך'};
+function top(arr,key){const c={};for(const x of arr){const k=key(x);if(k)c[k]=(c[k]||0)+1}const e=Object.entries(c).sort((a,b)=>b[1]-a[1]);return e[0]?{k:e[0][0],n:e[0][1],all:c}:null}
+function insights(sh){
+  const out=[],n=sh.length;if(!n)return out;
+  const gl=sh.filter(s=>s.res==='-'),ou=sh.filter(s=>s.res==='o');
+  out.push(`${n} זריקות, ${gl.length} גולים, ${n-gl.length} החטאות (${Math.round((n-gl.length)/n*100)}%)${ou.length?`, מתוכן ${ou.length} מחוץ למסגרת`:''}.`);
+  const wg=sh.filter(s=>s.g&&onT(s)&&!isOutG(s.g));
+  const spot=top(wg,s=>VN[V(s.g)]+' '+HN[H(s.g)]);
+  if(spot&&n>=2)out.push(`המקום האהוב בשער: <b>${esc(spot.k)}</b> (${spot.n} מתוך ${wg.length}).`);
+  const vt=top(wg,s=>V(s.g)),ht=top(wg,s=>H(s.g));
+  if(wg.length>=4){const p=[];if(vt.n/wg.length>=0.6)p.push(`${VN[vt.k]} (${vt.n}/${wg.length})`);if(ht.n/wg.length>=0.6)p.push(`${HN[ht.k]} (${ht.n}/${wg.length})`);if(p.length)out.push(`נוטה לזרוק ${p.join(' ו')}.`)}
+  const bt=top(sh,bandOfShot);
+  if(bt&&n>=2){const bn=bt.k==='P'?'פנדלים':'מ-'+BANDS[bt.k];out.push(`זורק בעיקר ${bn}: ${bt.n} מתוך ${n}.`)}
+  for(const[a,cnt] of Object.entries(top(sh,areaOf)?.all||{}).sort((x,y)=>y[1]-x[1]).slice(0,3)){
+    if(cnt<2)continue;const from=sh.filter(s=>areaOf(s)===a&&s.g&&onT(s)&&!isOutG(s.g)),t=top(from,s=>VN[V(s.g)]+' '+HN[H(s.g)]),g=from.filter(s=>s.res==='-').length;
+    if(t)out.push(`${a==='P'?'בפנדלים':'מ'+(/^[69]/.test(areaName(a))?'-':'')+areaName(a)}: ${t.n>1?'בדרך כלל':''} ${esc(t.k)} · ${g} גולים מתוך ${from.length}.`);
+  }
+  if(gl.length>=2){const t=top(gl.filter(s=>s.g),s=>VN[V(s.g)]+' '+HN[H(s.g)]);if(t&&t.n>=2)out.push(`הגולים שלו נכנסים בעיקר <b>${esc(t.k)}</b>.`)}
+  const sv=sh.filter(s=>s.res==='+'&&s.g&&!isOutG(s.g));if(sv.length>=2){const t=top(sv,s=>VN[V(s.g)]+' '+HN[H(s.g)]);if(t&&t.n>=2)out.push(`החטיא בעיקר כשזרק ${esc(t.k)}.`)}
+  if(ou.length>=2){const t=top(ou.filter(s=>s.g),s=>s.g.y<0?'מעל המשקוף':s.g.x<0?'מימין לשער (מבחינתך)':'משמאל לשער (מבחינתך)');if(t)out.push(`כשהוא מפספס את המסגרת, זה בעיקר ${t.k} (${t.n}).`)}
+  const ap=sh.filter(s=>s.a&&s.c);if(ap.length>=2){const t=top(ap,s=>{const dx=s.c.x-s.a.x;return Math.abs(dx)<25?'ישר קדימה':dx>0?'משמאל לימין במגרש':'מימין לשמאל במגרש'});if(t)out.push(`מגיע לזריקה בעיקר ${t.k} (${t.n} מתוך ${ap.length}).`)}
+  const st=sh.filter(s=>s.style&&s.style!=='reg');if(st.length){const c=top(st,s=>STYLES[s.style]).all;out.push('זריקות מיוחדות: '+Object.entries(c).map(([k,v])=>`${k} ${v}`).join(', ')+'.')}
+  const ty=top(sh,s=>s.type);if(ty&&n>=3&&ty.k!=='jump')out.push(`רוב הזריקות ${TYPES[ty.k]} (${ty.n}).`);
+  return out;
+}
+
+/* ---------- storage ---------- */
+const LK='gkstatsfr-v2';
+const BK=()=>'gkstatsfr-bk-'+(S.uid||'anon');
+function localSave(){const d=JSON.stringify({over:S.over,charts:S.charts,at:Date.now()});try{localStorage.setItem(S.local?LK:BK(),d)}catch(e){}}
+function readLocal(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+const Q={};
+const hex=x=>Array.from(new TextEncoder().encode(x)).map(b=>b.toString(16).padStart(2,'0')).join('');
+const colPath=col=>col==='charts'?'data/users/'+S.uid:'data/users/'+S.uid+'/lists/players';
+function save(col,id){
+  localSave(); // a copy always stays on this phone too
+  if(!S.db)return;
+  const key=col+'/'+id,q=(Q[key]??={}),ref=S.db.doc(colPath(col)+'/'+hex(id));
+  if(q.busy){q.dirty=true;return}
+  const run=async()=>{q.busy=true;q.dirty=false;const v=(col==='charts'?S.charts:S.over)[id];
+    try{if(!v||(col==='charts'&&!(v.shots||[]).length))await ref.delete();else await ref.set({...JSON.parse(JSON.stringify(v)),_id:id})}catch(e){console.warn(e);toast('השמירה נכשלה, נסה שוב')}
+    q.busy=false;if(q.dirty)run()};
+  run();
+}
+function toast(m){document.querySelector('.toast')?.remove();const b=document.createElement('div');b.className='toast';b.textContent=m;document.body.append(b);setTimeout(()=>b.remove(),1800)}
+
+async function load(){
+  try{const r=await fetch('league.json');S.L=await r.json()}catch(e){$('#app').innerHTML='<p>לא הצלחתי לטעון את נתוני הליגה.</p>';return}
+  for(const t of S.L.teams){S.T[t.id]=t;for(const p of t.players)S.P[p.id]={...p,team:t.id}}
+  route();
+  let db=null;try{db=await Promise.race([window.claude?.use?.('db'),new Promise(r=>setTimeout(()=>r(null),12000))])}catch(e){}
+  let user=null;try{user=await claude.use('user');S.uid=user?await user.id():null}catch(e){S.uid=null}
+  if(db&&S.uid){try{
+    for(const[c,k] of [['players','over'],['charts','charts']]){const sn=await db.collection(colPath(c)).get();for(const d of sn.docs){const v=structuredClone(d.data());const id=v._id||d.id;delete v._id;S[k][id]=v}}
+    S.db=db;
+    if(!Object.keys(S.charts).length&&await user.isOwner()){ // move anything saved before data became per-person
+      for(const[c,k] of [['players','over'],['charts','charts']]){try{const sn=await db.collection(c).get();for(const d of sn.docs){S[k][d.id]=structuredClone(d.data());save(c,d.id)}}catch(e){}}}
+  }catch(e){console.warn(e)}}
+  if(S.db){ // bring back anything that is on this phone but missing in the cloud
+    const b=readLocal(BK());if(b){
+      for(const[k,c] of Object.entries(b.charts||{}))if((c.shots||[]).length>(S.charts[k]?.shots||[]).length){S.charts[k]=c;save('charts',k)}
+      for(const[k,o] of Object.entries(b.over||{}))if(!S.over[k]){S.over[k]=o;save('players',k)}}
+    localSave()}
+  if(!S.db){S.local=true;const l=readLocal(LK)||readLocal(BK());if(l){S.over=l.over||{};S.charts=l.charts||{}}}
+  try{navigator.storage?.persist?.()}catch(e){}
+  for(const[id,o] of Object.entries(S.over))if(o.custom)S.P[id]={...o,id};
+  try{S.assets=await Promise.race([window.claude?.use?.('assets'),new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}
+  route();applyTheme();
+  let seen=!!S.over.__intro;try{seen=seen||!!localStorage.getItem('gkstatsfr-intro')}catch(e){}
+  if(!seen)intro();
+}
+
+/* ---------- helpers ---------- */
+const team=id=>S.T[id]||{name:'?',players:[]};
+const logo=(id,cls='logo')=>{const l=team(id).logo;return l&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(l)?`<img class="${cls}" src="${l}" alt="">`:`<span class="${cls}" style="display:inline-grid;place-items:center;background:var(--line);border-radius:50%;font-weight:800">${esc((team(id).name||'?')[0])}</span>`};
+const player=pid=>{const p=S.P[pid];return p?{...p,...(S.over[pid]||{}),team:p.team}:null};
+const pName=p=>p?(p.nick||p.name):'?';
+const gameById=id=>S.L.games.find(g=>g.id===id);
+const chartKey=(gid,tid)=>gid+'__'+tid;
+const opp=(g,tid)=>g.home===tid?g.away:g.home;
+function roster(tid){return Object.keys(S.P).map(player).filter(p=>p.team===tid).sort((a,b)=>(a.num??999)-(b.num??999))}
+function allShots(){const r=[];for(const[k,c] of Object.entries(S.charts)){const g=gameById(c.game);(c.shots||[]).forEach((s,i)=>r.push({...s,i:i+1,key:k,game:c.game,team:c.team,date:g?.date||'',opp:g?opp(g,c.team):null}))}return r.sort((a,b)=>(a.date+String(a.at)).localeCompare(b.date+String(b.at)))}
+function statLine(sh){const g=sh.filter(s=>s.res==='-').length;return sh.length?`${sh.length} זריקות · ${g} גולים · ${sh.length-g} החטאות`:'אין נתונים עדיין'}
+const legend=()=>`<div class="legend">${Object.entries(TYPES).map(([k,v])=>`<span><i class="sw" style="--c:${tc(k)}"></i>${v}</span>`).join('')}<span>עיגול מלא = גול</span><span><i class="sw o"></i>עיגול ריק = החטאה</span><span>✕ = מחוץ למסגרת</span><span>חץ מקווקו = מאיפה הגיע</span></div>`;
+
+/* ---------- routing ---------- */
+function route(){
+  if(S.view==='player'&&!S.pid)S.view=S.team?'team':'teams';
+  for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===S.view||((S.view==='team'||S.view==='player')&&b.dataset.v==='teams'));
+  if(!S.L)return;
+  const v={home:vHome,photo:vPhoto,teams:vTeams,team:vTeam,player:vPlayer,games:vGames,log:vLog,me:vMe}[S.view]||vHome;
+  $('#app').innerHTML=(S.local&&S.view==='home'?'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>':'')+v();
+}
+function fromHash(){S.pid=null;const h=location.hash.slice(1);if(/^team-\d+$/.test(h)){S.view='team';S.team=+h.slice(5)}else S.view=['home','teams','games','log','me','photo'].includes(h)?h:'home'}
+addEventListener('hashchange',()=>{fromHash();route();scrollTo(0,0)});
+$('#help').onclick=()=>intro();
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pid=null;if(b.dataset.v==='log')S.pick=false;S.view=b.dataset.v;if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
+
+/* ---------- views ---------- */
+/* ---------- photo of a handwritten sheet -> shots (Gemini, key stays on this device) ---------- */
+const GK_KEY='gkstatsfr-gemini';
+const SHARED_GKEY='';
+// a setup link ...#key=XXXX saves the key on this device once (the key never sits in the site's code)
+(()=>{const m=location.hash.match(/^#key=([\w.\-]{20,})$/);if(m){try{localStorage.setItem(GK_KEY,m[1])}catch(e){}history.replaceState(null,'',location.pathname+'#photo')}})(); // optional key built into the site so friends need nothing (owner's choice)
+const getKey=()=>{try{return localStorage.getItem(GK_KEY)||SHARED_GKEY}catch(e){return SHARED_GKEY}};
+function vPhoto(){
+  const P=S.ph??={team:null,game:null,busy:false,res:null,err:''},key=getKey();
+  if(!key)return `<h2>רישום מתמונה</h2><div class="card"><div class="sh on"><span>1</span>חיבור פעם אחת למפתח Gemini (חינם)</div>
+   <ol style="line-height:1.8;padding-inline-start:20px;margin:0 0 10px"><li>נכנסים ל-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> עם חשבון גוגל.</li><li>לוחצים <b>Create API key</b> ומעתיקים את המפתח (או משתמשים במפתח שכבר יש לך).</li><li>מדביקים כאן ולוחצים שמירה.</li></ol>
+   <input id="gkey" placeholder="AIza..." autocomplete="off" dir="ltr"><button class="btn pri" id="gkeysave" style="margin-top:8px">שמירה</button>
+   <p class="mute">המפתח נשמר רק במכשיר הזה, ולא נשלח לשום מקום חוץ מגוגל. קיבלת קישור הפעלה מחבר? פשוט פתח אותו.</p></div>`;
+  const ts=S.L.teams.filter(t=>t.league);
+  let gsel='';if(P.team){const gs=S.L.games.filter(g=>(g.home===P.team||g.away===P.team)&&g.date<=todayStr()).reverse();
+    gsel=`<label for="phg" style="margin-top:10px">איזה משחק?</label><select id="phg"><option value="">בחר משחק</option>${gs.map(g=>`<option value="${esc(g.id)}"${P.game===g.id?' selected':''}>${esc(fmtDate(g.date))} נגד ${esc(team(opp(g,P.team)).name)}${g.score&&g.score!=='0-0'?' ('+esc(g.score)+')':''}</option>`).join('')}</select>`}
+  let out='';
+  if(P.busy)out=`<div class="card"><p class="step">קורא את התמונה… זה יכול לקחת עד שתי דקות, אל תסגור את המסך</p></div>`;
+  else if(P.err)out=`<div class="card" style="border-color:var(--goal)"><b>לא הצלחתי:</b> ${esc(P.err)}</div>`;
+  else if(P.res){const sh=P.res.map((s,i)=>({...s,n:i+1,i:i+1,key:''}));
+    out=`<div class="card"><div class="sh on"><span>3</span>זיהיתי ${sh.length} זריקות. בדוק ושמור</div>
+     <div class="grid2"><div>${fieldSVG('phf',{lines:shotLines(sh,{num:true})})}${legend()}</div>
+     <div><div class="scroll"><table><thead><tr><th>#</th><th>שחקן</th><th>סוג</th><th>תוצאה</th><th></th></tr></thead><tbody>${sh.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(player(s.pid)?.num??'')} ${esc(pName(player(s.pid)))}</td><td>${esc(TYPES[s.type])}</td><td>${s.res==='-'?'גול':s.res==='o'?'החוצה':'החטאה'}</td><td><button class="x" data-phdel="${i}" aria-label="הסרה">✕</button></td></tr>`).join('')}</tbody></table></div>
+     <p class="mute">אחרי השמירה אפשר לתקן כל זריקה (✎) במסך המשחק.</p><button class="btn pri" id="phsave" style="width:100%;min-height:52px;font-size:18px">שמירה למשחק</button></div></div></div>`}
+  return `<h2>רישום מתמונה</h2><div class="card"><div class="sh on"><span>1</span>על איזו קבוצה הרישום?</div>
+   <select id="pht"><option value="">בחר קבוצה</option>${ts.map(t=>`<option value="${t.id}"${P.team===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select>${gsel}
+   ${P.team&&P.game?`<div class="sh on" style="margin-top:14px"><span>2</span>צלם או בחר תמונה של הדף</div><input type="file" id="phfile" accept="image/*"><p class="mute">אפשר כמה תמונות, אחת אחרי השנייה. צלם ישר מלמעלה ובאור טוב.</p>`:''}</div>${out}`;
+}
+async function imgB64(file){const im=new Image();im.src=URL.createObjectURL(file);await im.decode();const m=1600,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+let GMODEL=null;
+async function geminiModel(key){if(GMODEL)return GMODEL;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key));const j=await r.json();
+  const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/flash/.test(n)&&!/lite|tts|image|live|audio|thinking|exp|preview/.test(n));
+  const v=n=>parseFloat((n.match(/(\d+(\.\d+)?)/)||[0,0])[1]);ms.sort((a,b)=>v(b)-v(a)||a.length-b.length);GMODEL=ms[0]||'gemini-flash-latest'}catch(e){GMODEL='gemini-flash-latest'}return GMODEL}
+function phPrompt(tid){const ro=roster(tid).map(p=>`${p.num??'?'} ${p.name}`).join('; ');
+ return `You read a handball goalkeeper's handwritten scouting sheet (photo). It charts shots by players of the team "${team(tid).name}". Roster (number name): ${ro}.
+Sheets come in two styles: (a) small drawings per player of a goal (rectangle, top) and the 6m/9m arcs below, with lines from the shooter's spot to a dot/circle inside or near the goal; (b) rows with player number, letter type, court position number and goal zone. Player names/numbers are written near each drawing or row.
+For EVERY shot return one object. Coordinates, as seen in the drawing:
+- court_x: shooter's sideways position from -1 (far left of the drawing) to 1 (far right), 0 = straight in front of the goal.
+- court_m: shooter's distance from the goal line in metres (about 4-6 = on the 6m line, 7-8 between, 9-11 = 9m line or further).
+- goal_x: where the ball went across the goal from 0 (left post as drawn) to 1 (right post); below 0 or above 1 if outside the frame.
+- goal_y: 0 = crossbar, 1 = floor; negative if over the bar.
+- result: "goal", "save", or "out". If a dot is filled it is usually a goal, an empty circle a save; '+' = save, '-' = goal; an X or a point outside the frame = out. If unsure use "save".
+- type: "jump" (A / בניתור), "stand" (B / בעמידה), "fast" (C / מתפרצת / fast break), "pen" (D / penalty / 7m). Default "jump".
+- style: "reg", "bounce" (bounced), "lob", "spin". Default "reg".
+- number: the player's jersey number if written, else null; name: the name as written, else null.
+- note: short text written next to the shot, else "".
+Return only JSON: {"shots":[...]} in the order the shots appear.`}
+async function readSheet(file){const P=S.ph,key=getKey();P.busy=true;P.err='';route();
+  try{const b64=await imgB64(file),model=await geminiModel(key);
+    const call=m=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:phPrompt(P.team)},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}})});
+    let r=await call(model);if(r.status===429||r.status===503)r=await call('gemini-flash-lite-latest'); // daily limit reached: try the light model
+    const j=await r.json();if(!r.ok)throw new Error(r.status===429?'נגמרה המכסה היומית החינמית. נסה שוב מחר.':(j?.error?.message||('HTTP '+r.status)));
+    const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const o=JSON.parse(txt.replace(/^```(json)?|```$/g,''));
+    const add=(o.shots||[]).map(x=>toShot(x,P.team)).filter(Boolean);if(!add.length)throw new Error('לא מצאתי זריקות בתמונה');
+    P.res=[...(P.res||[]),...add]}
+  catch(e){P.err=e.message==='Failed to fetch'?'אין חיבור לאינטרנט':String(e.message||e).slice(0,200)}
+  P.busy=false;route()}
+function toShot(x,tid){const n=v=>typeof v==='number'&&isFinite(v)?v:null;
+  const ro=roster(tid);let p=null;const num=parseInt(x.number);if(!isNaN(num))p=ro.find(q=>q.num===num);
+  if(!p&&x.name){const nm=String(x.name).trim();p=ro.find(q=>q.name.includes(nm)||(q.nick||'').includes(nm)||nm.includes(q.name.split(' ')[0]))}
+  if(!p){const name=String(x.name||('שחקן '+(isNaN(num)?'?':num))).slice(0,40);const ex=Object.entries(S.over).find(([k,o])=>o.custom&&o.team===tid&&(o.num===(isNaN(num)?null:num))&&o.name===name);
+    if(ex)p={id:ex[0]};else{const id='c:'+uid();S.over[id]={custom:true,name,num:isNaN(num)?null:num,team:tid,pos:''};S.P[id]={...S.over[id],id};save('players',id);p={id}}}
+  const type=TYPES[x.type]?x.type:'jump',res=x.result==='goal'?'-':x.result==='out'?'o':'+';
+  const gx=n(x.goal_x)??.5,gy=n(x.goal_y)??.5,g={x:Math.round(Math.max(-60,Math.min(360,gx*300))),y:Math.round(Math.max(-40,Math.min(200,gy*200)))};
+  let c=null;if(type!=='pen'){const cx=Math.max(-1,Math.min(1,n(x.court_x)??0)),a=cx*80*Math.PI/180,d=(Math.max(3,Math.min(13,n(x.court_m)??9))+1.5*Math.abs(Math.sin(a)))*20;c={x:Math.round(Math.max(0,Math.min(400,200+Math.sin(a)*d))),y:Math.round(Math.max(0,Math.min(270,Math.cos(a)*d)))}}
+  const s={id:uid(),pid:p.id,type,style:STYLES[x.style]?x.style:'reg',c,g,res,at:Date.now()};if(x.note)s.note=String(x.note).slice(0,200);return s}
+function vHome(){
+  const lst=Object.entries(S.charts).filter(([k,c])=>(c.shots||[]).length&&!c.done&&gameById(c.game)).sort((a,b)=>(b[1].shots.at(-1).at||0)-(a[1].shots.at(-1).at||0));
+  const cont=lst[0]&&(([k,c])=>{const g=gameById(c.game);return `<button class="tile big pri" data-chart="${esc(c.game)}" data-tid="${c.team}"${c.mine?' data-mine="1"':''}>${logo(c.team)}<span><b>להמשיך לרשום</b><small>${esc(team(c.team).name)} נגד ${esc(team(opp(g,c.team)).name)} · ${c.shots.length} זריקות</small></span></button>`})(lst[0]);
+  return `<h2>מה עושים היום?</h2><p class="mute" style="margin:0 0 12px">בוחרים אחת משלוש האפשרויות. תמיד אפשר לחזור לכאן בלחיצה על "בית".</p>
+  <div class="tiles">${cont||''}
+   <a class="tile" href="#log"><span class="ic">1</span><span><b>לרשום משחק</b><small>בוחרים קבוצה ומשחק, ורושמים כל זריקה: מי, מאיפה, לאן ומה קרה.</small></span></a>
+   <a class="tile" href="#teams"><span class="ic">2</span><span><b>להתכונן ליריבה</b><small>בוחרים קבוצה ורואים לאן כל שחקן זורק, עם מסקנות.</small></span></a>
+   <a class="tile" href="#me"><span class="ic">3</span><span><b>הסטטיסטיקה שלי</b><small>כמה עצרת, אחוז עצירה, ומאיפה הכי קשה לך.</small></span></a>
+   <button class="tile" id="help2"><span class="ic">?</span><span><b>איך משתמשים</b><small>סיור קצר שמראה כל מסך.</small></span></button>
+   <a class="tile" href="#photo"><span class="ic">📷</span><span><b>רישום מתמונה</b><small>מצלמים דף שרשמת ביד, והזריקות נכנסות לבד.</small></span></a>
+   <button class="tile" id="xfer"><span class="ic">⇅</span><span><b>גיבוי וייבוא</b><small>להכניס רישום שקיבלת כקוד, או לגבות את הנתונים שלך.</small></span></button>
+   <button class="tile" id="a2hs"><span class="ic">📲</span><span><b>להוסיף למסך הבית</b><small>שייפתח בלחיצה אחת, כמו אפליקציה.</small></span></button></div>`;
+}
+function vTeams(){
+  const ts=S.L.teams.filter(t=>t.league),sh=allShots();
+  return `<h2>הכנה ליריבה</h2><p class="mute" style="margin:0 0 12px">${esc(S.L.league||'ליגת ווינר')} ${esc(S.L.season)}. בחר את הקבוצה שאתה מתכונן אליה: תקבל את כל השחקנים שלה, לאן כל אחד זורק, ומסקנות. סגלים ומשחקים ${esc(S.L.source||'מאתר האיגוד')}, עודכנו ב-${esc(fmtDate(S.L.updated))}.</p>
+  <div class="teams">${ts.map(t=>{const n=sh.filter(s=>s.team===t.id).length;return `<a class="tcard" href="#team-${t.id}">${logo(t.id)}<span>${esc(t.name)}</span>${n?`<span class="mute">${n} זריקות</span>`:''}</a>`}).join('')}</div>`;
+}
+function vTeam(){
+  if(!S.T[S.team])return vTeams();
+  const t=team(S.team),all=allShots().filter(s=>s.team===t.id),ps=roster(t.id);
+  const games=S.L.games.filter(g=>g.home===t.id||g.away===t.id);
+  let ni=games.findIndex(g=>g.date>=todayStr());if(ni<0)ni=games.length;
+  const charted=games.filter(g=>S.charts[chartKey(g.id,t.id)]?.shots?.length);
+  const played=games.slice(0,ni).reverse(),nextG=games[ni];
+  const withD=ps.map(p=>({p,sh:all.filter(s=>s.pid===p.id).map((s,i)=>({...s,n:i+1}))})).sort((a,b)=>b.sh.length-a.sh.length);
+  const active=withD.filter(x=>x.sh.length),rest=withD.filter(x=>!x.sh.length);
+  return `<div class="card hd">${logo(t.id,'logo big')}<div><h2>${esc(t.name)}</h2><span class="mute">${ps.length} שחקני שדה · ${statLine(all)}${charted.length?` · ${charted.length} משחקים נרשמו`:''}</span></div>
+   ${all.length?`<button class="btn pri" data-player="*${t.id}">כל הקבוצה ביחד</button>`:''}</div>
+  ${active.length?`<h3>דוח הכנה: לאן כל שחקן זורק</h3><div class="scout">${active.map(({p,sh})=>`<button class="card sc" data-player="${esc(p.id)}"><div class="prow"><span class="num">${esc(p.num??'?')}</span><span><b>${esc(pName(p))}</b><br><span class="mute">${esc(p.role?ROLES[p.role]:p.pos||'')}${p.hand?' · '+(p.hand==='L'?'שמאלי':'ימני'):''}</span></span></div>
+     ${fieldSVG('f'+esc(p.num)+Math.random().toString(36).slice(2,6),{lines:shotLines(sh),heat:heatOf(sh)})}<ul class="ins">${insights(sh).slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>${p.my?`<div class="myc"><b>המסקנות שלי:</b> ${esc(p.my)}</div>`:''}</button>`).join('')}</div>${legend()}`
+   :`<div class="card"><b>עוד אין זריקות של ${esc(t.name)}.</b><p class="mute" style="margin:4px 0 0">בחר אחד מהמשחקים שלהם למטה, צפה בו ורשום את הזריקות. הדוח כאן יתמלא לבד.</p></div>`}
+  <div id="tourgames">${nextG?`<h3 style="margin-top:18px">המשחק הבא</h3>${matchCard(nextG,t.id)}`:''}</div><h3 style="margin-top:18px">כל המשחקים של ${esc(t.name)} ששוחקו העונה (${played.length})</h3>${played.map(g=>matchCard(g,t.id)).join('')||'<p class="mute">אין משחקים שכבר שוחקו.</p>'}
+  <h3 style="margin-top:18px">${active.length?'שאר השחקנים':'השחקנים'}</h3><div class="plist">${rest.map(({p})=>`<button class="btn prow" data-player="${esc(p.id)}"><span class="num">${esc(p.num??'?')}</span><span><b>${esc(pName(p))}</b><br><span class="mute">${esc(p.role?ROLES[p.role]:p.pos||'')}</span></span></button>`).join('')}</div>`;
+}
+function matchCard(g,focus){
+  const cnt=tid=>(S.charts[chartKey(g.id,tid)]?.shots||[]).length;
+  const played=g.score&&g.score!=='0-0';
+  const sides=[g.home,g.away].filter(t=>S.T[t]?.league&&(focus==null||t===focus));
+  return `<div class="card"><div class="mute" style="margin-bottom:6px">${esc(g.comp)} · ${/^\d+$/.test(g.round)?'מחזור '+esc(g.round):esc(g.round)} · ${esc(fmtDate(g.date))} ${esc(g.time)}</div>
+  <div class="match"><div class="side l"><span>${esc(team(g.home).name)}</span>${logo(g.home)}</div><div class="score">${played?esc(g.score):'נגד'}</div><div class="side">${logo(g.away)}<span>${esc(team(g.away).name)}</span></div></div>
+  <div class="chips" style="margin-top:10px;justify-content:center">${sides.map(t=>`<button class="btn${cnt(t)?'':' pri'}" data-chart="${esc(g.id)}" data-tid="${t}">${cnt(t)?(S.charts[chartKey(g.id,t)].done?`✓ ${esc(team(t).name)}: צפייה ועריכה (${cnt(t)})`:`המשך רישום ${esc(team(t).name)} (${cnt(t)})`):`רשום את הזריקות של ${esc(team(t).name)}`}</button>`).join('')}</div></div>`;
+}
+function vGames(){
+  const f=S.gf,td=todayStr();
+  let gs=S.L.games.filter(g=>(f.comp==='all'||(f.comp==='league'?g.kind==='league':g.kind==='cup'))&&(f.team==='all'||g.home==+f.team||g.away==+f.team));
+  if(f.when==='next')gs=gs.filter(g=>g.date>=td);if(f.when==='past')gs=gs.filter(g=>g.date<td).reverse();
+  if(f.when==='charted')gs=gs.filter(g=>S.charts[chartKey(g.id,g.home)]?.shots?.length||S.charts[chartKey(g.id,g.away)]?.shots?.length);
+  return `<h2>משחקים</h2><div class="card row">
+   <div><label for="gfc">מסגרת</label><select id="gfc"><option value="all">ליגה וגביע</option><option value="league"${f.comp==='league'?' selected':''}>${esc(S.L.league||'ליגת ווינר')}</option><option value="cup"${f.comp==='cup'?' selected':''}>גביע</option></select></div>
+   <div><label for="gft">קבוצה</label><select id="gft"><option value="all">כל הקבוצות</option>${S.L.teams.filter(t=>t.league).map(t=>`<option value="${t.id}"${String(f.team)===String(t.id)?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+   <div><label for="gfw">אילו משחקים</label><select id="gfw">${[['next','הבאים'],['past','ששוחקו'],['all','כל העונה'],['charted','שרשמתי']].map(([k,v])=>`<option value="${k}"${f.when===k?' selected':''}>${v}</option>`).join('')}</select></div></div>
+  ${gs.length?gs.slice(0,60).map(g=>matchCard(g)).join(''):'<p class="mute">אין משחקים.</p>'}`;
+}
+function vLog(){
+  const c=S.charts[S.chart];
+  if(!c){let last=null;try{last=localStorage.getItem('gkstatsfr-last')}catch(e){}
+    if(!S.pick&&last&&S.charts[last]&&!S.charts[last].done&&gameById(S.charts[last].game)){S.chart=last;return vLog()}
+    const lst=Object.entries(S.charts).filter(([k,c])=>(c.shots||[]).length&&gameById(c.game)).sort((a,b)=>(b[1].shots.at(-1).at||0)-(a[1].shots.at(-1).at||0));
+    const row=([k,c])=>{const g=gameById(c.game);return `<div class="card hd lhd">${logo(c.team)}<div><b>${esc(team(c.team).name)}</b> <span class="mute">נגד ${esc(team(opp(g,c.team)).name)} · ${esc(fmtDate(g.date))} · ${c.shots.length} זריקות</span></div><button class="btn${c.done?'':' pri'}" data-chart="${esc(c.game)}" data-tid="${c.team}">${c.done?'צפייה ועריכה':'להמשיך'}</button></div>`};
+    const open=lst.filter(([,c])=>!c.done);
+    let body;
+    if(!S.logT||!S.T[S.logT]){
+      body=`<div class="sh on"><span>1</span>על איזו קבוצה אתה רושם זריקות?</div><div class="teams sm" id="pickteams">${S.L.teams.filter(t=>t.league).map(t=>`<button class="tcard" data-logt="${t.id}">${logo(t.id)}<span>${esc(t.name)}</span></button>`).join('')}</div>`;
+    }else{
+      const tid=S.logT,gs=S.L.games.filter(g=>g.home===tid||g.away===tid);let ni=gs.findIndex(g=>g.date>=todayStr());if(ni<0)ni=gs.length;
+      const list=[...gs.slice(0,ni).reverse(),...(gs[ni]?[gs[ni]]:[])].sort((a,b)=>b.date.localeCompare(a.date));
+      body=`<div class="sh"><span>✓</span>${logo(tid)} ${esc(team(tid).name)} <button class="btn" data-logt="" style="margin-inline-start:auto">החלף קבוצה</button></div>
+      <div class="sh on"><span>2</span>איזה משחק?</div>${list.map(g=>{const o=opp(g,tid),k=chartKey(g.id,tid),n=(S.charts[k]?.shots||[]).length,played=g.score&&g.score!=='0-0';
+        return `<div class="card gl-row"><div class="mute">${esc(fmtDate(g.date))}${played?'':' · עוד לא שוחק'}</div><div class="gl-vs">נגד ${logo(o)} <b>${esc(team(o).name)}</b> ${played?`<span class="score">${esc(g.score)}</span>`:''}</div><button class="btn pri" data-chart="${esc(g.id)}" data-tid="${tid}">${n?`להמשיך (${n})`:'לרשום'}</button></div>`}).join('')}`;
+    }
+    return `<h2>רישום משחק</h2>${open.length?`<div class="card" style="border:2px solid var(--acc)"><h3 style="margin:0 0 8px">להמשיך מאיפה שעצרת</h3>${open.slice(0,3).map(row).join('')}</div>`:''}${body}
+     ${lst.some(([,c])=>c.done)?`<details class="card"><summary>משחקים שסיימתי לרשום</summary>${lst.filter(([,c])=>c.done).map(row).join('')}</details>`:''}`}
+  if(c.done)return vDone(c);
+  const g=gameById(c.game),sel=S.sel,ps=roster(c.team),shots=c.shots||[];
+  const goals=shots.filter(s=>s.res==='-').length,outs=shots.filter(s=>s.res==='o').length,pen=sel.type==='pen',meGk=c.mine&&S.gkMe!==false,svW=meGk?'הצלה':'החטאה';
+  const cc=pen?PEN:sel.c,ready=sel.pid&&sel.g&&cc,gOut=isOutG(sel.g);
+  const cur=!sel.pid?1:(!cc||!sel.g)?3:4,SH=(n,t)=>`<div class="sh${cur===n?' on':''}${n<cur?' ok':''}"><span>${n<cur?'✓':n}</span>${t}</div>`;
+  const step=S.amode?'לחץ במגרש מאיפה הוא התחיל לרוץ':!sel.pid?'בחר מי זרק':!cc?'לחץ במגרש מאיפה נזרק':!sel.g?'לחץ בשער לאן הלך (גם מחוץ למסגרת)':gOut?'מחוץ למסגרת':`גול, ${svW} או החוצה?`;
+  const prev=sel.pid?shots.filter(s=>s.pid===sel.pid):[];
+  let marks='';if(cc&&sel.g){const gd=gDraw(sel.g);marks=`<line x1="${cc.x}" y1="${cc.y}" x2="${gd.x}" y2="${gd.y}" stroke="${tc(sel.type)}" stroke-width="4" stroke-dasharray="8 6"/>`}
+  if(cc&&sel.a)marks+=arrowSVG(sel.a,cc,tc(sel.type),3.5);if(sel.a)marks+=`<circle cx="${sel.a.x}" cy="${sel.a.y}" r="6" fill="${tc(sel.type)}"/>`;
+  if(cc)marks+=marker(cc.x,cc.y);if(sel.g){const gd=gDraw(sel.g);marks+=marker(gd.x,gd.y)}
+  return `<div class="card hd lhd">${logo(c.team)}<div><b>${esc(team(c.team).name)}</b> <span class="mute">נגד ${esc(team(opp(g,c.team)).name)} · ${esc(fmtDate(g.date))}</span></div>
+   <div class="kpis sm"><span><b>${shots.length}</b> זריקות</span><span class="plus">${shots.length-goals-outs} ${meGk?'הצלות':'החטאות'}</span>${outs?`<span>${outs} החוצה</span>`:''}<span class="minus">${goals} גולים</span></div>
+   ${shots.length?'<button class="btn" id="undo">ביטול אחרון</button><button class="btn pri" id="finish">✓ סיום רישום</button>':''}<button class="btn" id="chgame">משחק אחר</button></div>
+  <div class="logwrap"><div>
+   <div class="card" id="st1">${SH(1,'מי זרק?')}<div class="chips">${ps.map(p=>`<button class="chip pchip" data-pick="${esc(p.id)}" aria-pressed="${sel.pid===p.id}"><b>${esc(p.num??'?')}</b><small>${esc(pName(p))}</small></button>`).join('')}<button class="chip pchip" id="addp"><b>+</b><small>שחקן חסר</small></button></div>
+   ${SH(2,'איזו זריקה?')}<div class="chips">${Object.entries(TYPES).map(([k,v])=>`<button class="chip ty" style="--c:${tc(k)}" data-type="${k}" aria-pressed="${sel.type===k}">${v}</button>`).join('')}</div>
+   <div class="chips" style="margin-top:6px">${Object.entries(STYLES).map(([k,v])=>`<button class="chip sm" data-style="${k}" aria-pressed="${sel.style===k}">${v}</button>`).join('')}</div>
+   ${c.mine?`<div class="chips" style="margin-top:10px"><span class="mute" style="align-self:center">בשער:</span><button class="chip sm" data-gk="me" aria-pressed="${S.gkMe!==false}">אני</button><button class="chip sm" data-gk="other" aria-pressed="${S.gkMe===false}">שוער אחר</button></div>`:`<label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mine" style="width:auto;min-height:0"> אני השוער במשחק הזה</label>`}</div>
+  </div><div>
+   <div class="card">${SH(3,'מאיפה ולאן? לחץ במגרש ואז בשער')}<p class="step">${step}</p>${fieldSVG('lfield',{tap:true,lines:shotLines(prev,{faint:true}),marks})}
+   ${pen?'':`<div class="amode"><button class="chip sm" id="amode" aria-pressed="${!!S.amode}">↪ מאיפה הגיע לזריקה (לא חובה)</button>${sel.a?'<button class="chip sm" id="aclear">מחק חץ</button>':''}</div>`}
+   ${SH(4,'מה קרה?')}<div class="res" style="margin-top:4px"><button class="sv" data-res="+" ${ready&&!gOut?'':'disabled'}>${svW}</button><button class="gl" data-res="-" ${ready&&!gOut?'':'disabled'}>גול</button><button class="ou" data-res="o" ${ready?'':'disabled'}>החוצה</button></div>
+   <details style="margin-top:10px"${sel.note||sel.v||sel.vid?' open':''}><summary>הערה וסרטון לזריקה</summary>${mediaFields(sel,'s')}</details></div>
+  </div></div>
+  <div class="card"><h3>הזריקות במשחק לפי הסדר</h3>${shotTable(shots.map((s,i)=>({...s,i:i+1,key:S.chart})).reverse().slice(0,S.allRows?999:8),{del:true})}${shots.length>8&&!S.allRows?`<button class="btn" id="allrows" style="margin-top:8px">הצג את כל ${shots.length} הזריקות</button>`:''}</div>`;
+}
+function vDone(c){
+  const g=gameById(c.game),shots=(c.shots||[]).map((s,i)=>({...s,i:i+1,n:i+1,key:S.chart})),goals=shots.filter(s=>s.res==='-').length,outs=shots.filter(s=>s.res==='o').length,meGk=c.mine;
+  return `<div class="card hd lhd">${logo(c.team)}<div><b>${esc(team(c.team).name)}</b> <span class="mute">נגד ${esc(team(opp(g,c.team)).name)} · ${esc(fmtDate(g.date))}</span><div class="plus" style="margin-top:2px">✓ הרישום הסתיים</div></div>
+   <div class="kpis sm"><span><b>${shots.length}</b> זריקות</span><span class="plus">${shots.length-goals-outs} ${meGk?'הצלות':'החטאות'}</span>${outs?`<span>${outs} החוצה</span>`:''}<span class="minus">${goals} גולים</span></div>
+   <button class="btn" id="reopen">+ הוספת זריקות</button><a class="btn pri" style="text-decoration:none" href="#team-${c.team}">לדוח של ${esc(team(c.team).name)}</a></div>
+  <div class="card" style="max-width:620px;margin-inline:auto"><h3>כל הזריקות במשחק</h3>${fieldSVG('dfield',{lines:shotLines(shots,{num:true,me:meGk})})}${legend()}</div>
+  <div class="card"><h3>עריכה</h3><p class="mute" style="margin-top:0">לחץ ✎ כדי לתקן זריקה (שחקן, סוג, מיקום, תוצאה, הערה), או ✕ כדי למחוק אותה.</p>${shotTable([...shots].reverse(),{del:true,me:meGk})}</div>`;
+}
+function mediaFields(o,px){
+  return `<label for="${px}note" style="margin-top:8px">הערה</label><textarea id="${px}note" rows="2">${esc(o.note||'')}</textarea>
+  <label for="${px}v" style="margin-top:8px">קישור לסרטון</label><input id="${px}v" inputmode="url" placeholder="https://" value="${esc(o.v||'')}">
+  ${S.assets?`<label for="${px}file" style="margin-top:8px">או העלאת קטע וידאו (עד 32MB)</label><input type="file" id="${px}file" accept="video/*"><div class="mute" id="${px}upl">${o.vid?'מצורף: '+esc(o.vname||'סרטון'):''}</div>`:''}`;
+}
+function vids(s){const a=[];if(s.vid)a.push(`<a href="/_blob/${encodeURIComponent(s.vid)}" target="_blank" rel="noopener">סרטון</a>`);if(s.v&&/^https:\/\//.test(s.v))a.push(`<a href="${esc(s.v)}" target="_blank" rel="noopener">קישור</a>`);return a.join(' · ')}
+const goalWord=s=>!s.g?'':isOutG(s.g)?(s.g.y<0?'מעל המשקוף':s.g.x<0?'החוצה מימינך':'החוצה משמאלך'):VN[V(s.g)]+' '+HN[H(s.g)];
+function shotTable(sh,o={}){
+  if(!sh.length)return '<p class="mute">אין זריקות עדיין.</p>';
+  return `<div class="scroll"><table><thead><tr><th>#</th>${o.game?'<th>משחק</th>':''}<th>שחקן</th><th>סוג</th><th>מאיפה</th><th>לאן</th><th>תוצאה</th><th>הערה</th><th></th></tr></thead><tbody>${sh.map(s=>{const p=player(s.pid);return `<tr><td><span class="dot${s.res==='-'?'':s.res==='o'?' ou':' sv'}" style="--c:${tc(s.type)}">${s.n??s.i}</span></td>${o.game?`<td>${esc(fmtDate(s.date))} נגד ${esc(team(s.opp).name)}</td>`:''}<td>${esc(p?.num??'')} ${esc(pName(p))}</td><td><span class="pill" style="--c:${tc(s.type)}">${esc(TYPES[s.type])}</span>${s.style&&s.style!=='reg'?' '+esc(STYLES[s.style]):''}</td><td>${esc(areaName(areaOf(s)))}</td><td>${esc(goalWord(s))}</td><td class="${s.res==='-'?'minus':s.res==='o'?'mute':'plus'}">${s.res==='-'?'גול':s.res==='o'?'החוצה':o.me?'הצלה':'החטאה'}</td><td>${esc(s.note||'')}${s.note&&vids(s)?' · ':''}${vids(s)}</td><td style="white-space:nowrap"><button class="x" data-edit="${esc(s.key)}|${esc(s.id)}" aria-label="עריכה">✎</button>${o.del?`<button class="x" data-del="${esc(s.key)}|${esc(s.id)}" aria-label="מחיקה">✕</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function myConc(){const v=(S.over[S.pid]||{}).my||'';return `<div class="card"><h3>המסקנות שלי</h3><textarea id="myc" rows="4" placeholder="מה אתה לומד עליו? למשל: מזייף לגבוה ויורד לנמוך, אוהב לשמאל שלי מ-9...">${esc(v)}</textarea><div class="mute" id="mycs" style="margin-top:4px;font-size:13px">${v?'נשמר':'נשמר אוטומטית'}</div></div>`}
+function vPlayer(){
+  const isTeam=S.pid.startsWith('*'),p=isTeam?null:player(S.pid),tid=isTeam?+S.pid.slice(1):p?.team;
+  const all=(isTeam?allShots().filter(s=>s.team===tid):allShots().filter(s=>s.pid===S.pid)).map((s,i)=>({...s,n:i+1}));
+  const f=S.f,games=[...new Set(all.map(s=>s.game))];
+  const sh=all.filter(s=>(!f.types.length||f.types.includes(s.type))&&(!f.styles.length||f.styles.includes(s.style||'reg'))&&(!f.bands.length||f.bands.includes(bandOfShot(s)))&&(f.game==='all'||s.game===f.game)&&(!f.area||areaOf(s)===f.area));
+  const head=isTeam?`<div class="card hd">${logo(tid,'logo big')}<div><h2>${esc(team(tid).name)}: כל הקבוצה</h2><span class="mute">${statLine(all)}</span></div></div>`
+   :`<div class="card hd">${logo(tid,'logo big')}<span class="num" style="min-width:56px;height:56px;font-size:24px">${esc(p.num??'?')}</span><div><h2>${esc(p.name)}${p.nick?` <span class="mute">(${esc(p.nick)})</span>`:''}</h2><span class="mute">${esc(team(tid).name)} · ${esc(p.role?ROLES[p.role]:p.pos||'')}${p.hand?' · '+(p.hand==='L'?'שמאלי':'ימני'):''}</span>${p.notes?`<div>${esc(p.notes)}</div>`:''}</div><button class="btn" id="editp">עריכת פרטים</button></div>`;
+  const cnt=(fn,k)=>all.filter(s=>fn(s)===k).length;
+  const fil=f.types.length||f.styles.length||f.bands.length||f.area||f.game!=='all';
+  return `<button class="btn" id="back">→ ${esc(team(tid).name)}</button><div style="height:10px"></div>${head}
+  ${all.length?`<div class="grid2"><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.area?` <span class="pill" style="--c:var(--blue)">${esc(areaName(f.area))}</span>`:''}</h3>
+     ${fieldSVG('pfield',{areas:true,area:f.area,lines:shotLines(sh,{num:true}),heat:heatOf(sh)})}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על אזור במגרש כדי לראות רק זריקות ממנו. המספר בעיגול הוא סדר הזריקה.</p></div>
+   <div>${myConc()}<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>
+   <div class="card"><h3>סינון</h3>
+    <div class="chips">${Object.entries(TYPES).map(([k,v])=>{const n=cnt(s=>s.type,k);return `<button class="chip ty" style="--c:${tc(k)}" data-ft="${k}" aria-pressed="${f.types.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
+    <div class="chips" style="margin-top:8px">${[...Object.entries(BANDS),['P','פנדל']].map(([k,v])=>{const n=cnt(bandOfShot,k);return `<button class="chip" data-fb="${k}" aria-pressed="${f.bands.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
+    <div class="chips" style="margin-top:8px">${Object.entries(STYLES).map(([k,v])=>{const n=cnt(s=>s.style||'reg',k);return `<button class="chip sm" data-fs="${k}" aria-pressed="${f.styles.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
+    ${games.length>1?`<label for="fg" style="margin-top:10px">משחק</label><select id="fg"><option value="all">כל המשחקים (${games.length})</option>${games.map(id=>{const g=gameById(id);return `<option value="${esc(id)}"${f.game===id?' selected':''}>${g?esc(fmtDate(g.date))+' נגד '+esc(team(opp(g,tid)).name):'?'}</option>`}).join('')}</select>`:''}
+    ${fil?'<button class="btn" id="fclear" style="margin-top:10px">ניקוי סינון</button>':''}</div></div></div>
+  <div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true})}</div>`
+  :`${myConc()}<div class="card"><p>עוד אין זריקות ${isTeam?'לקבוצה':'לשחקן הזה'}. בחר משחק של ${esc(team(tid).name)} מ<a href="#team-${tid}">דף הקבוצה</a> ורשום אותו.</p></div>`}`;
+}
+
+function vMe(){
+  const me=S.over.__me||{},tid=me.team;
+  const pick=`<div class="row" id="tourme"><div><label for="myteam">הקבוצה שלך</label><select id="myteam"><option value="">בחר קבוצה</option>${S.L.teams.filter(t=>t.league).map(t=>`<option value="${t.id}"${tid===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div></div>`;
+  if(!tid)return `<h2>הסטטיסטיקה שלי</h2><div class="card"><p style="margin-top:0">כאן תראה את הסטטיסטיקה שלך: עצירות, אחוז עצירה, ומאיזה עמדות קשה לך. בחר פעם אחת את הקבוצה שלך:</p>${pick}</div>`;
+  const charts=Object.entries(S.charts).filter(([k,c])=>c.mine);
+  const sh=[];for(const[k,c] of charts){const g=gameById(c.game);(c.shots||[]).forEach((s,i)=>{if((s.gk||'me')==='me'&&onT(s))sh.push({...s,i:i+1,key:k,game:c.game,team:c.team,date:g?.date||'',opp:c.team})})}
+  const n=sh.length,sv=sh.filter(s=>s.res==='+').length;
+  const by=(fn)=>{const m={};for(const s of sh){const k=fn(s);if(!k)continue;(m[k]??={n:0,sv:0});m[k].n++;if(s.res==='+')m[k].sv++}return m};
+  const zs=by(areaOf),gs=by(s=>s.g?Math.min(2,Math.floor(s.g.x/100))+'_'+Math.min(2,Math.floor(s.g.y/66.67)):''),ty=by(s=>s.type),bd=by(bandOfShot);
+  const row=(label,v)=>`<tr><td>${esc(label)}</td><td>${v.n}</td><td>${v.sv}</td><td><span class="bar"><i style="width:${pct(v.sv,v.n)}%;background:${svCol(pct(v.sv,v.n))}"></i></span> <b>${pct(v.sv,v.n)}%</b></td></tr>`;
+  const tbl=(rows)=>`<div class="scroll"><table><thead><tr><th></th><th>זריקות</th><th>עצירות</th><th>אחוז עצירה</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const games=S.L.games.filter(g=>g.home===tid||g.away===tid);
+  let ni=games.findIndex(g=>g.date>=todayStr());if(ni<0)ni=games.length;
+  const gRows=charts.map(([k,c])=>{const g=gameById(c.game),x=(c.shots||[]).filter(s=>(s.gk||'me')==='me'&&onT(s));return {g,k,n:x.length,sv:x.filter(s=>s.res==='+').length}}).filter(r=>r.g).sort((a,b)=>b.g.date.localeCompare(a.g.date));
+  const worst=Object.entries(zs).filter(([,v])=>v.n>=3).sort((a,b)=>pct(a[1].sv,a[1].n)-pct(b[1].sv,b[1].n));
+  return `<div class="card themebar"><div class="row" style="align-items:center"><div style="flex:1 1 220px">${pick}</div><div style="flex:2 1 260px"><label>צבעי האפליקציה</label><div class="chips" id="swatches">${themeChips(tid)}</div></div></div></div>
+  <div class="card hd">${logo(tid,'logo big')}<div><h2>הסטטיסטיקה שלי</h2><span class="mute">${esc(team(tid).name)} · ${gRows.length} משחקים נרשמו</span></div>
+   <div class="kpis"><div><div class="big">${n}</div><span class="mute">זריקות למסגרת</span></div><div><div class="big plus">${sv}</div><span class="mute">עצירות</span></div><div><div class="big" style="color:${svCol(pct(sv,n))}">${pct(sv,n)}%</div><span class="mute">אחוז עצירה</span></div></div></div>
+  ${n?`<div class="grid2"><div class="card"><h3>אחוז עצירה לפי עמדה ולפי מקום בשער</h3>${fieldSVG('mefield',{zs,gs})}<p class="mute" style="margin:6px 0 0">ירוק = עוצר הרבה, אדום = סופג הרבה. המספרים: עצירות מתוך זריקות.</p></div>
+   <div><div class="card"><h3>מסקנות</h3><ul class="ins lg">${worst.length?`<li>הכי קשה לך: <b>${esc(areaName(worst[0][0]))}</b> (${pct(worst[0][1].sv,worst[0][1].n)}%).</li><li>הכי טוב לך: <b>${esc(areaName(worst.at(-1)[0]))}</b> (${pct(worst.at(-1)[1].sv,worst.at(-1)[1].n)}%).</li>`:''}${(()=>{const e=Object.entries(gs).filter(([,v])=>v.n>=3).sort((a,b)=>pct(a[1].sv,a[1].n)-pct(b[1].sv,b[1].n));if(!e.length)return '';const[c,r]=e[0][0].split('_').map(Number);return `<li>המקום בשער שהכי סופגים בו: <b>${['גבוה','בגובה אמצע','נמוך'][r]} ${['לימין שלך','לאמצע','לשמאל שלך'][c]}</b> (${pct(e[0][1].sv,e[0][1].n)}% עצירה).</li>`})()}${bd.P?`<li>פנדלים: ${bd.P.sv} עצירות מתוך ${bd.P.n}.</li>`:''}</ul></div>
+   <div class="card"><h3>לפי מרחק</h3>${tbl([...Object.entries(BANDS),['P','פנדל']].filter(([k])=>bd[k]).map(([k,l])=>row(l,bd[k])).join(''))}</div>
+   <div class="card"><h3>לפי סוג זריקה</h3>${tbl(Object.entries(TYPES).filter(([k])=>ty[k]).map(([k,l])=>row(l,ty[k])).join(''))}</div></div></div>
+  <div class="card"><h3>לפי עמדה במגרש</h3>${tbl(Object.entries(zs).sort((a,b)=>b[1].n-a[1].n).map(([z,v])=>row(areaName(z),v)).join(''))}</div>
+  <div class="card"><h3>לפי משחק</h3><div class="scroll"><table><thead><tr><th>משחק</th><th>זריקות</th><th>עצירות</th><th>אחוז</th><th></th></tr></thead><tbody>${gRows.map(r=>`<tr><td>${esc(fmtDate(r.g.date))} נגד ${esc(team(opp(r.g,tid)).name)}</td><td>${r.n}</td><td>${r.sv}</td><td><b>${pct(r.sv,r.n)}%</b></td><td><button class="btn" data-chart="${esc(r.g.id)}" data-tid="${opp(r.g,tid)}" data-mine="1">פתח</button></td></tr>`).join('')}</tbody></table></div></div>`
+  :`<div class="card"><b>עוד אין זריקות עליך.</b><p class="mute" style="margin:4px 0 0">בחר משחק שלך למטה ורשום את הזריקות של היריבה. כל זריקה שבה אתה בשער נספרת כאן, וגם נכנסת לדוח ההכנה על השחקנים של היריבה.</p></div>`}
+  <h3>המשחקים של ${esc(team(tid).name)}</h3>${games[ni]?`<p class="mute" style="margin:0 0 6px">המשחק הבא</p>${myCard(games[ni],tid)}`:''}<p class="mute" style="margin:10px 0 6px">ששוחקו העונה (${ni})</p>${games.slice(0,ni).reverse().map(g=>myCard(g,tid)).join('')}
+`;
+}
+function myCard(g,tid){const o=opp(g,tid),k=chartKey(g.id,o),n=(S.charts[k]?.shots||[]).length,played=g.score&&g.score!=='0-0';
+  return `<div class="card"><div class="mute" style="margin-bottom:6px">${esc(g.comp)} · ${esc(fmtDate(g.date))} ${esc(g.time)}</div><div class="match"><div class="side l"><span>${esc(team(g.home).name)}</span>${logo(g.home)}</div><div class="score">${played?esc(g.score):'נגד'}</div><div class="side">${logo(g.away)}<span>${esc(team(g.away).name)}</span></div></div>
+  <div class="chips" style="margin-top:10px;justify-content:center"><button class="btn${n?'':' pri'}" data-chart="${esc(g.id)}" data-tid="${o}" data-mine="1">${n?(S.charts[k].done?`✓ המשחק שלי: צפייה ועריכה (${n})`:`המשך רישום המשחק שלי (${n})`):'רשום את המשחק שלי בשער'}</button></div></div>`}
+
+/* ---------- team colours ---------- */
+const HUES={};
+async function logoHues(id){
+  if(HUES[id])return HUES[id];const l=team(id).logo;if(!l||!/^data:image\/png;base64,/.test(l))return HUES[id]=[];
+  try{const im=new Image();im.src=l;await im.decode();const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);
+    const d=x.getImageData(0,0,48,48).data,B={};
+    for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),L=(mx+mn)/2,dl=mx-mn;if(!dl)continue;
+      const S=dl/(1-Math.abs(2*L-1));if(S<.35||L<.18||L>.85)continue;let h=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;h=(h*60+360)%360;
+      const k=Math.round(h/20)%18;(B[k]??={n:0,x:0,y:0,s:0});B[k].n++;B[k].x+=Math.cos(h*Math.PI/180);B[k].y+=Math.sin(h*Math.PI/180);B[k].s+=S}
+    const out=[];for(const v of Object.values(B).sort((a,b)=>b.n-a.n)){if(v.n<15)break;const h=Math.round((Math.atan2(v.y,v.x)*180/Math.PI+360)%360),sat=Math.round(v.s/v.n*100);
+      if(out.some(o=>Math.min(Math.abs(o.h-h),360-Math.abs(o.h-h))<30))continue;out.push({h,s:sat});if(out.length===3)break}
+    return HUES[id]=out}catch(e){return HUES[id]=[]}
+}
+const THEME_VARS=['--hdr','--lime','--acc','--onacc','--blue'];
+function setTheme(c){const r=document.documentElement.style;
+  if(!c){for(const v of THEME_VARS)r.removeProperty(v);try{localStorage.removeItem('gkstatsfr-theme')}catch(e){}return}
+  const{h}=c,s=Math.max(55,Math.min(90,c.s));
+  const vars={'--hdr':`hsl(${h} ${Math.min(s,55)}% 13%)`,'--lime':`hsl(${h} ${Math.max(s,75)}% 60%)`,'--acc':`light-dark(hsl(${h} ${s}% 30%),hsl(${h} ${s}% 62%))`,'--onacc':`light-dark(#fff,#12151b)`,'--blue':`light-dark(hsl(${h} ${s}% 32%),hsl(${h} ${s}% 66%))`};
+  for(const[k,v] of Object.entries(vars))r.setProperty(k,v);try{localStorage.setItem('gkstatsfr-theme',JSON.stringify(c))}catch(e){}
+}
+async function applyTheme(){const me=S.over.__me||{};if(!me.team||me.ci===-1)return setTheme(null);const hs=await logoHues(me.team);setTheme(hs[me.ci||0]||hs[0]||null)}
+function themeChips(tid){const hs=HUES[tid];if(!hs){logoHues(tid).then(()=>{const el=$('#swatches');if(el)el.innerHTML=themeChips(tid)});return '<span class="mute">טוען צבעים…</span>'}
+  const ci=S.over.__me?.ci??0;
+  return hs.map((c,i)=>`<button class="chip sw-btn" data-ci="${i}" aria-pressed="${ci===i}" aria-label="צבע ${i+1} מהסמל"><i style="background:hsl(${c.h} ${Math.max(55,Math.min(90,c.s))}% 45%)"></i>${i?'צבע נוסף':'צבע הקבוצה'}</button>`).join('')+`<button class="chip sw-btn" data-ci="-1" aria-pressed="${ci===-1||!hs.length}"><i style="background:#4da3ff"></i>כחול (רגיל)</button>`}
+try{const t=JSON.parse(localStorage.getItem('gkstatsfr-theme')||'null');if(t)setTheme(t)}catch(e){}
+
+/* ---------- dialogs ---------- */
+const TOUR=[
+ {v:'home',t:'.tiles',h:'ברוך הבא! סיור קצר',b:'זה מסך <b>הבית</b>. יש בו שלוש אפשרויות: לרשום משחק, להתכונן ליריבה, ולראות את הסטטיסטיקה שלך. תמיד אפשר לחזור לכאן בלחיצה על "בית".'},
+ {v:'log',pick:true,t:'#pickteams',h:'לרשום משחק',b:'ב<b>רישום משחק</b> בוחרים קודם את הקבוצה שרושמים, ואז את המשחק מתוך כל המשחקים ששוחקו.'},
+ {v:'log',t:'#st1',h:'רישום: מי ואיזו זריקה',b:'<b>שלב 1</b>: לוחצים על המספר של מי שזרק. <b>שלב 2</b>: בוחרים סוג זריקה (בניתור, בעמידה, מתפרצת, פנדל). השלב שאתה נמצא בו תמיד צבוע.'},
+ {v:'log',t:'#lfield',h:'רישום: מאיפה ולאן',b:'<b>שלב 3</b>: לוחצים <b>במגרש</b> מאיפה נזרק, ואז <b>בשער</b> לאן הלך. אם הזריקה החוצה, לוחצים מחוץ למסגרת.'},
+ {v:'log',t:'.res',h:'רישום: מה קרה',b:'<b>שלב 4</b>: לוחצים גול, החטאה או החוצה, והזריקה נשמרת. בסוף המשחק לוחצים <b>"סיום רישום"</b>. אפשר לחזור אחר כך ולתקן.'},
+ {v:'team',t:'#tourgames',h:'להתכונן ליריבה',b:'בדף של קבוצה יש <b>דוח הכנה</b>: לכל שחקן ציור של הזריקות שלו ומסקנות. לוחצים על שחקן כדי לראות את כל הפרטים ולכתוב מסקנות משלך.'},
+ {v:'me',t:'#tourme',h:'הסטטיסטיקה שלי',b:'בוחרים כאן פעם אחת את הקבוצה שלך. כך תראה את העצירות שלך, והאפליקציה תקבל את הצבעים של הקבוצה.'},
+ {v:'home',t:'#help',h:'הכול נשמר לבד',b:'כל מה שרושמים נשמר בחשבון שלך, ועותק נשמר גם במכשיר. כדי לראות את הסיור שוב לוחצים על <b>"? הסבר"</b>.'}];
+function intro(){
+  let i=0;const prev={view:S.view,team:S.team,chart:S.chart,pid:S.pid,pick:S.pick,logT:S.logT},tmp=[];
+  const box=document.createElement('div');box.id='tour';document.body.append(box);
+  const firstTeam=()=>(S.over.__me?.team&&S.T[S.over.__me.team]?S.over.__me.team:S.L.teams.find(t=>t.league).id);
+  const show=()=>{
+    document.querySelector('.tour-hi')?.classList.remove('tour-hi');
+    const st=TOUR[i];S.pid=null;S.view=st.v;
+    if(st.v==='team')S.team=firstTeam();
+    if(st.pick){S.chart=null;S.pick=true;S.logT=null}
+    else if(st.v==='log'&&!(S.charts[S.chart]&&!S.charts[S.chart].done)){const tid=firstTeam(),gs=S.L.games.filter(g=>g.home===tid||g.away===tid),g=gs.find(g=>g.date>=todayStr())||gs.at(-1);const k=chartKey(g.id,tid);if(!S.charts[k]){S.charts[k]={game:g.id,team:tid,shots:[]};tmp.push(k)}S.chart=k;S.sel=NEWSEL()}
+    route();
+    const el=document.querySelector(st.t);if(el){el.classList.add('tour-hi');el.scrollIntoView({block:'center',behavior:'smooth'})}
+    box.innerHTML=`<div class="tin"><div class="tdots">${TOUR.map((_,j)=>`<i${j===i?' class="on"':''}></i>`).join('')}</div><h3>${st.h}</h3><p>${st.b}</p>
+     <div class="tbtns"><button class="btn" data-t="skip"${i===TOUR.length-1?' style="visibility:hidden"':''}>דלג</button><span>${i?'<button class="btn" data-t="prev">הקודם</button> ':''}<button class="btn pri" data-t="next">${i<TOUR.length-1?'הבא':'בוא נתחיל'}</button></span></div></div>`};
+  const done=()=>{document.querySelector('.tour-hi')?.classList.remove('tour-hi');box.remove();
+    for(const k of tmp)if(!(S.charts[k].shots||[]).length)delete S.charts[k];
+    Object.assign(S,prev);if(!S.charts[S.chart])S.chart=null;location.hash=S.view==='team'?'team-'+S.team:S.view;route();scrollTo(0,0);
+    try{localStorage.setItem('gkstatsfr-intro','1')}catch(e){}if(!S.over.__intro){S.over.__intro={at:Date.now()};save('players','__intro')}};
+  box.onclick=e=>{const a=e.target.dataset.t;if(a==='next'){if(i<TOUR.length-1){i++;show()}else done()}else if(a==='prev'){i--;show()}else if(a==='skip')done()};
+  show();
+}
+function dialog(html,onok,after){
+  const f=$('#dlgf');f.innerHTML=html+`<div class="row" style="margin-top:16px"><div style="flex:0 0 auto"><button class="btn pri" value="ok">שמירה</button></div><div style="flex:0 0 auto"><button class="btn" value="cancel" formnovalidate>ביטול</button></div></div>`;
+  f.onclick=null;const d=$('#dlg');d.oncancel=null;d.returnValue='';d.showModal();d.onclose=()=>{if(d.returnValue==='ok')onok(f)};after&&after(f);
+}
+function editPlayer(p){
+  dialog(`<h2>${esc(p.name)}</h2><div class="row"><div><label for="pk">כינוי</label><input id="pk" value="${esc(p.nick||'')}"></div><div><label for="ph">יד</label><select id="ph"><option value="">?</option><option value="R"${p.hand==='R'?' selected':''}>ימני</option><option value="L"${p.hand==='L'?' selected':''}>שמאלי</option></select></div>
+  <div><label for="pr">תפקיד</label><select id="pr"><option value="">${esc(p.pos||'?')}</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${p.role===k?' selected':''}>${v}</option>`).join('')}</select></div></div>
+  <label for="pn" style="margin-top:10px">הערות על השחקן</label><textarea id="pn" rows="3">${esc(p.notes||'')}</textarea>`,f=>{
+    const o={...(S.over[p.id]||{})};o.nick=f.querySelector('#pk').value.trim();o.hand=f.querySelector('#ph').value;o.role=f.querySelector('#pr').value;o.notes=f.querySelector('#pn').value.trim();
+    S.over[p.id]=o;if(o.custom)S.P[p.id]={...o,id:p.id};save('players',p.id);route();
+  });
+}
+function addPlayer(tid){
+  dialog(`<h2>שחקן שלא מופיע בסגל</h2><div class="row"><div><label for="an">שם</label><input id="an" required></div><div style="flex:0 1 100px"><label for="am">מספר</label><input id="am" inputmode="numeric"></div></div>`,f=>{
+    const name=f.querySelector('#an').value.trim(),num=parseInt(f.querySelector('#am').value);if(!name)return;
+    const id='c:'+uid();S.over[id]={custom:true,name,num:isNaN(num)?null:num,team:tid,pos:''};S.P[id]={...S.over[id],id};save('players',id);S.sel.pid=id;route();
+  });
+}
+function editShot(key,id){
+  const c=S.charts[key],s=c?.shots?.find(x=>x.id===id);if(!s)return;
+  const t={c:s.c&&{...s.c},g:s.g&&{...s.g},a:s.a&&{...s.a},vid:s.vid,vname:s.vname,am:false};
+  const draw=f=>{const ty=f.querySelector('#et').value,cc=ty==='pen'?PEN:t.c;let m='';if(cc&&t.g){const gd=gDraw(t.g);m=`<line x1="${cc.x}" y1="${cc.y}" x2="${gd.x}" y2="${gd.y}" stroke="${tc(ty)}" stroke-width="4"/>`}if(cc&&t.a&&ty!=='pen')m+=arrowSVG(t.a,cc,tc(ty),3.5);if(cc)m+=marker(cc.x,cc.y);if(t.g){const gd=gDraw(t.g);m+=marker(gd.x,gd.y)}$('#efw').innerHTML=fieldSVG('efield',{tap:true,marks:m})};
+  dialog(`<h2>עריכת זריקה ${c.shots.indexOf(s)+1}</h2><div class="row"><div><label for="ep">שחקן</label><select id="ep">${roster(c.team).map(p=>`<option value="${esc(p.id)}"${p.id===s.pid?' selected':''}>${esc(p.num??'')} ${esc(pName(p))}</option>`).join('')}</select></div>
+  <div><label for="et">סוג</label><select id="et">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${s.type===k?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label for="es">סגנון</label><select id="es">${Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${s.style===k?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label for="er">תוצאה</label><select id="er"><option value="+"${s.res==='+'?' selected':''}>${c.mine&&s.gk!=='other'?'הצלה':'החטאה'}</option><option value="-"${s.res==='-'?' selected':''}>גול</option><option value="o"${s.res==='o'?' selected':''}>מחוץ למסגרת</option></select></div></div>
+  <p class="mute">לחץ על המגרש או על השער כדי לשנות מיקום.</p><div class="amode"><button type="button" class="chip sm" id="edel" style="color:var(--goal);border-color:var(--goal)">🗑 מחיקת הזריקה</button><button type="button" class="chip sm" id="eam">↪ סמן מאיפה הגיע</button><button type="button" class="chip sm" id="eac">מחק חץ</button></div><div id="efw" style="max-width:420px;margin:auto"></div>${mediaFields(s,'e')}`,f=>{
+    const v=q=>f.querySelector(q)?.value??'';
+    Object.assign(s,{pid:v('#ep'),type:v('#et'),style:v('#es'),res:v('#er'),c:v('#et')==='pen'?null:t.c,g:t.g});if(t.a&&s.c)s.a=t.a;else delete s.a;
+    const n=v('#enote').trim();if(n)s.note=n;else delete s.note;const u=v('#ev').trim();if(/^https:\/\//.test(u))s.v=u;else delete s.v;
+    if(t.vid){s.vid=t.vid;s.vname=t.vname}
+    save('charts',key);route();
+  },f=>{draw(f);
+    f.onclick=e=>{if(e.target.id==='edel'){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ללחוץ שוב כדי למחוק';return}const d=$('#dlg');d.returnValue='';d.close();delShot(key,id);route();return}if(e.target.id==='eam'){t.am=!t.am;e.target.setAttribute('aria-pressed',t.am);return}if(e.target.id==='eac'){t.a=null;draw(f);return}const sv=e.target.closest('svg.tap');if(!sv)return;const r=readTap(sv,e);if(r.kind==='c'&&t.am){t.a=r.pt;t.am=false;f.querySelector('#eam').setAttribute('aria-pressed','false')}else t[r.kind]=r.pt;draw(f)};
+    f.querySelector('#et').onchange=()=>draw(f);
+    const fi=f.querySelector('#efile');if(fi)fi.onchange=()=>fi.files[0]&&upload(fi.files[0],t,f.querySelector('#eupl'));
+  });
+}
+const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return 'GK1.'+btoa(b)};
+function dec(c){c=c.trim().replace(/\s+/g,'');if(!c.startsWith('GK1.'))throw 0;const b=atob(c.slice(4));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0))))}
+function importData(o){let n=0,first=null;
+  for(const[k,c] of Object.entries(o.charts||{})){if(!c||!gameById(c.game)||!Array.isArray(c.shots))continue;const cur=S.charts[k]??={game:c.game,team:c.team,shots:[]};const ids=new Set(cur.shots.map(s=>s.id));
+    for(const s of c.shots){if(!s||!TYPES[s.type]||!['+','-','o'].includes(s.res))continue;const x={...s,id:s.id||uid()};if(ids.has(x.id))continue;cur.shots.push(x);n++}
+    if(c.mine)cur.mine=true;if(c.done)cur.done=true;save('charts',k);first??=k}
+  for(const[k,v] of Object.entries(o.over||{})){if(!S.over[k]&&v&&typeof v==='object'){S.over[k]=v;if(v.custom)S.P[k]={...v,id:k};save('players',k)}}
+  return{n,first}}
+function xferDialog(){
+  const code=enc({charts:S.charts,over:S.over});
+  dialog(`<h2>גיבוי וייבוא</h2><label for="imp">קיבלת קוד רישום (מתחיל ב-GK1.)? הדבק אותו כאן:</label><textarea id="imp" rows="4" placeholder="GK1...."></textarea><p class="mute" id="impmsg"></p>
+  <details style="margin-top:10px"><summary>גיבוי: הקוד של כל הנתונים שלך</summary><p class="mute">שמור אותו (למשל בהודעה לעצמך). הדבקה שלו כאן בטלפון אחר מעבירה את כל הרישומים.</p><textarea id="exp" rows="3" readonly>${esc(code)}</textarea><button type="button" class="btn" id="cpy" style="margin-top:6px">העתקה</button></details>`,
+  f=>{const v=f.querySelector('#imp').value;if(!v.trim())return;let o;try{o=dec(v)}catch(e){toast('הקוד לא תקין');return}const r=importData(o);toast(r.n?`נוספו ${r.n} זריקות`:'לא נמצאו זריקות חדשות');if(r.first){S.chart=r.first;S.view='log';location.hash='log';route()}},
+  f=>{f.querySelector('#cpy').onclick=()=>{const t=f.querySelector('#exp');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('הועתק'),()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}}})}
+function delShot(key,id){const c=S.charts[key];if(!c)return;c.shots=(c.shots||[]).filter(s=>s.id!==id);save('charts',key);toast('הזריקה נמחקה')}
+async function upload(file,target,el){
+  if(!S.assets)return;el.textContent='מעלה…';
+  try{const r=await S.assets.upload(file);target.vid=r.id;target.vname=file.name;el.textContent='מצורף: '+file.name}catch(e){el.textContent='ההעלאה נכשלה: '+(e?.message||'')}
+}
+
+/* ---------- events ---------- */
+const app=$('#app');
+const tog=(a,k)=>a.includes(k)?a.filter(x=>x!==k):[...a,k];
+app.onclick=e=>{
+  const t=e.target.closest('[data-area],button,a,svg.tap');if(!t)return;const d=t.dataset;
+  if(d.area&&!t.closest('.sc')){S.f.area=S.f.area===d.area?null:d.area;return route()}
+  if(d.player){S.pid=d.player;S.view='player';S.f=NEWF();route();scrollTo(0,0);return}
+  if(t.id==='back'){S.pid=null;S.view='team';route();scrollTo(0,0);return}
+  if(t.id==='editp')return editPlayer(player(S.pid));
+  if(d.chart){const k=chartKey(d.chart,+d.tid);if(!S.charts[k])S.charts[k]={game:d.chart,team:+d.tid,shots:[]};if(d.mine&&!S.charts[k].mine){S.charts[k].mine=true;S.gkMe=true;if(S.charts[k].shots.length)save('charts',k)}S.allRows=false;S.chart=k;S.sel=NEWSEL();try{localStorage.setItem('gkstatsfr-last',k)}catch(e){}S.pid=null;if(location.hash==='#log'){S.view='log';route()}else location.hash='log';scrollTo(0,0);return}
+  if(d.pick){S.sel.pid=S.sel.pid===d.pick?null:d.pick;return route()}
+  if(t.id==='addp')return addPlayer(S.charts[S.chart].team);
+  if(d.type){S.sel.type=d.type;return route()}
+  if(d.style){S.sel.style=d.style;return route()}
+  if(t.id==='amode'){S.amode=!S.amode;return route()}
+  if(t.id==='aclear'){S.sel.a=null;S.amode=false;return route()}
+  if(t.id==='lfield'){const r=readTap(t,e);if(r.kind==='c'&&S.amode){S.sel.a=r.pt;S.amode=false;if(S.sel.type==='pen')S.sel.type='jump';return route()}S.sel[r.kind]=r.pt;if(r.kind==='c'&&S.sel.type==='pen')S.sel.type='jump';return route()}
+  if(d.res){const c=S.charts[S.chart],s=S.sel;const o={id:uid(),pid:s.pid,type:s.type,style:s.style,c:s.type==='pen'?null:s.c,g:s.g,res:d.res,at:Date.now()};if(s.a&&s.type!=='pen')o.a=s.a;if(c.mine)o.gk=S.gkMe===false?'other':'me';
+    if(s.note.trim())o.note=s.note.trim();if(/^https:\/\//.test(s.v.trim()))o.v=s.v.trim();if(s.vid){o.vid=s.vid;o.vname=s.vname}
+    c.shots.push(o);save('charts',S.chart);S.sel=NEWSEL();S.amode=false;toast(`זריקה ${c.shots.length}: ${d.res==='-'?'גול':d.res==='o'?'החוצה':o.gk==='me'?'הצלה':'החטאה'}`);return route()}
+  if(t.id==='undo'){const c=S.charts[S.chart];const last=c.shots.pop();save('charts',S.chart);toast('הזריקה האחרונה בוטלה');if(last){S.sel={...NEWSEL(),pid:last.pid,type:last.type,style:last.style,c:last.c,g:last.g,a:last.a||null}}return route()}
+  if(d.del){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='למחוק?';t.classList.add('sure');setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='✕';t.classList.remove('sure')}},3000);return}
+    const i=d.del.lastIndexOf('|');delShot(d.del.slice(0,i),d.del.slice(i+1));return route()}
+  if(t.id==='finish'){const c=S.charts[S.chart];c.done=true;save('charts',S.chart);S.sel=NEWSEL();S.amode=false;toast('המשחק נשמר. אפשר לערוך בכל זמן');scrollTo(0,0);return route()}
+  if(t.id==='reopen'){const c=S.charts[S.chart];delete c.done;save('charts',S.chart);return route()}
+  if(d.edit){const i=d.edit.lastIndexOf('|');return editShot(d.edit.slice(0,i),d.edit.slice(i+1))}
+  if(d.ft){S.f.types=tog(S.f.types,d.ft);return route()}
+  if(d.fs){S.f.styles=tog(S.f.styles,d.fs);return route()}
+  if(d.fb){S.f.bands=tog(S.f.bands,d.fb);return route()}
+  if(t.id==='fclear'){S.f=NEWF();return route()}
+  if(t.id==='allrows'){S.allRows=true;return route()}
+  if(d.gk){S.gkMe=d.gk==='me';return route()}
+  if(d.logt!=null){S.logT=d.logt?+d.logt:null;S.pick=true;scrollTo(0,0);return route()}
+  if(t.id==='chgame'){S.chart=null;S.pick=true;S.logT=null;scrollTo(0,0);return route()}
+  if(t.id==='help2')return intro();
+  if(t.id==='xfer')return xferDialog();
+  if(t.id==='gkeysave'){const v=$('#gkey').value.trim();if(v.length<20){toast('המפתח לא נראה תקין');return}try{localStorage.setItem(GK_KEY,v)}catch(e){}GMODEL=null;toast('המפתח נשמר');return route()}
+  if(t.id==='gkeydel'){try{localStorage.removeItem(GK_KEY)}catch(e){}GMODEL=null;return route()}
+  if(d.phdel!=null){S.ph.res.splice(+d.phdel,1);if(!S.ph.res.length)S.ph.res=null;return route()}
+  if(t.id==='phsave'){const P=S.ph,k=chartKey(P.game,P.team);const c=S.charts[k]??={game:P.game,team:P.team,shots:[]};c.shots.push(...P.res);c.done=true;save('charts',k);toast(`נשמרו ${P.res.length} זריקות`);
+    S.ph={team:P.team,game:null,busy:false,res:null,err:''};S.chart=k;S.pick=false;location.hash='log';return}
+  if(t.id==='a2hs'){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);dialog(`<h2>להוסיף למסך הבית</h2>${ios?`<ol style="font-size:17px;line-height:1.7;padding-inline-start:20px"><li>פתח את הקישור ב-<b>Safari</b>.</li><li>לחץ על כפתור השיתוף (ריבוע עם חץ למעלה) בתחתית המסך.</li><li>גלול ולחץ <b>"הוספה למסך הבית"</b>, ואז <b>"הוסף"</b>.</li></ol>`:`<ol style="font-size:17px;line-height:1.7;padding-inline-start:20px"><li>פתח את הקישור ב-<b>Chrome</b>.</li><li>לחץ על שלוש הנקודות ⋮ למעלה.</li><li>לחץ <b>"הוספה למסך הבית"</b> (או "התקנת אפליקציה"), ואז <b>"הוספה"</b>.</li></ol>`}<p class="mute">אחרי זה יופיע אייקון במסך הבית, והאפליקציה תיפתח ממנו ישר. הנתונים נשארים באותו טלפון.</p>`,()=>{});return}
+  if(d.ci!=null){S.over.__me={...(S.over.__me||{}),ci:+d.ci};save('players','__me');applyTheme();return route()}
+};
+app.onchange=e=>{const t=e.target;
+  if(t.id==='gfc'){S.gf.comp=t.value;return route()}if(t.id==='gft'){S.gf.team=t.value;return route()}if(t.id==='gfw'){S.gf.when=t.value;return route()}
+  if(t.id==='fg'){S.f.game=t.value;return route()}
+  if(t.id==='pht'){S.ph.team=+t.value||null;S.ph.game=null;S.ph.res=null;return route()}
+  if(t.id==='phg'){S.ph.game=t.value||null;S.ph.res=null;return route()}
+  if(t.id==='phfile'&&t.files[0]){readSheet(t.files[0]);return}
+  if(t.id==='myteam'){const v=+t.value||null;S.over.__me={...(S.over.__me||{}),team:v,ci:0};save('players','__me');applyTheme().then(route);return route()}
+  if(t.id==='mine'){const c=S.charts[S.chart];c.mine=t.checked;S.gkMe=true;save('charts',S.chart);return route()}
+  if(t.id==='sfile'&&t.files[0])upload(t.files[0],S.sel,$('#supl'));
+};
+let myT;app.oninput=e=>{const t=e.target;if(t.id==='snote')S.sel.note=t.value;if(t.id==='sv')S.sel.v=t.value;
+  if(t.id==='myc'){const id=S.pid,o={...(S.over[id]||{})},v=t.value.trim();if(v)o.my=v;else delete o.my;S.over[id]=o;$('#mycs').textContent='שומר…';clearTimeout(myT);myT=setTimeout(()=>{save('players',id);const el=$('#mycs');if(el)el.textContent='נשמר'},700)}};
+fromHash();load();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));</script>
+</body>
+</html>

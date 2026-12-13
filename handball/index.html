@@ -414,7 +414,7 @@ function vHome(){
 }
 function vTeams(){
   const ts=S.L.teams.filter(t=>t.league),sh=allShots();
-  return `<h2>הכנה ליריבה</h2><p class="mute" style="margin:0 0 12px">ליגת ווינר ${esc(S.L.season)}. בחר את הקבוצה שאתה מתכונן אליה: תקבל את כל השחקנים שלה, לאן כל אחד זורק, ומסקנות. סגלים ומשחקים מאתר האיגוד, עודכנו ב-${esc(fmtDate(S.L.updated))}.</p>
+  return `<h2>הכנה ליריבה</h2><p class="mute" style="margin:0 0 12px">${esc(S.L.league||'ליגת ווינר')} ${esc(S.L.season)}. בחר את הקבוצה שאתה מתכונן אליה: תקבל את כל השחקנים שלה, לאן כל אחד זורק, ומסקנות. סגלים ומשחקים ${esc(S.L.source||'מאתר האיגוד')}, עודכנו ב-${esc(fmtDate(S.L.updated))}.</p>
   <div class="teams">${ts.map(t=>{const n=sh.filter(s=>s.team===t.id).length;return `<a class="tcard" href="#team-${t.id}">${logo(t.id)}<span>${esc(t.name)}</span>${n?`<span class="mute">${n} זריקות</span>`:''}</a>`}).join('')}</div>`;
 }
 function vTeam(){
@@ -448,7 +448,7 @@ function vGames(){
   if(f.when==='next')gs=gs.filter(g=>g.date>=td);if(f.when==='past')gs=gs.filter(g=>g.date<td).reverse();
   if(f.when==='charted')gs=gs.filter(g=>S.charts[chartKey(g.id,g.home)]?.shots?.length||S.charts[chartKey(g.id,g.away)]?.shots?.length);
   return `<h2>משחקים</h2><div class="card row">
-   <div><label for="gfc">מסגרת</label><select id="gfc"><option value="all">ליגה וגביע</option><option value="league"${f.comp==='league'?' selected':''}>ליגת ווינר</option><option value="cup"${f.comp==='cup'?' selected':''}>גביע</option></select></div>
+   <div><label for="gfc">מסגרת</label><select id="gfc"><option value="all">ליגה וגביע</option><option value="league"${f.comp==='league'?' selected':''}>${esc(S.L.league||'ליגת ווינר')}</option><option value="cup"${f.comp==='cup'?' selected':''}>גביע</option></select></div>
    <div><label for="gft">קבוצה</label><select id="gft"><option value="all">כל הקבוצות</option>${S.L.teams.filter(t=>t.league).map(t=>`<option value="${t.id}"${String(f.team)===String(t.id)?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
    <div><label for="gfw">אילו משחקים</label><select id="gfw">${[['next','הבאים'],['past','ששוחקו'],['all','כל העונה'],['charted','שרשמתי']].map(([k,v])=>`<option value="${k}"${f.when===k?' selected':''}>${v}</option>`).join('')}</select></div></div>
   ${gs.length?gs.slice(0,60).map(g=>matchCard(g)).join(''):'<p class="mute">אין משחקים.</p>'}`;

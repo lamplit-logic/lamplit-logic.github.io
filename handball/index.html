@@ -325,15 +325,78 @@ function route(){
   if(S.view==='player'&&!S.pid)S.view=S.team?'team':'teams';
   for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===S.view||((S.view==='team'||S.view==='player')&&b.dataset.v==='teams'));
   if(!S.L)return;
-  const v={home:vHome,teams:vTeams,team:vTeam,player:vPlayer,games:vGames,log:vLog,me:vMe}[S.view]||vHome;
+  const v={home:vHome,photo:vPhoto,teams:vTeams,team:vTeam,player:vPlayer,games:vGames,log:vLog,me:vMe}[S.view]||vHome;
   $('#app').innerHTML=(S.local&&S.view==='home'?'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>':'')+v();
 }
-function fromHash(){S.pid=null;const h=location.hash.slice(1);if(/^team-\d+$/.test(h)){S.view='team';S.team=+h.slice(5)}else S.view=['home','teams','games','log','me'].includes(h)?h:'home'}
+function fromHash(){S.pid=null;const h=location.hash.slice(1);if(/^team-\d+$/.test(h)){S.view='team';S.team=+h.slice(5)}else S.view=['home','teams','games','log','me','photo'].includes(h)?h:'home'}
 addEventListener('hashchange',()=>{fromHash();route();scrollTo(0,0)});
 $('#help').onclick=()=>intro();
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pid=null;if(b.dataset.v==='log')S.pick=false;S.view=b.dataset.v;if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
 
 /* ---------- views ---------- */
+/* ---------- photo of a handwritten sheet -> shots (Gemini, key stays on this device) ---------- */
+const GK_KEY='gkstats-gemini';
+const SHARED_GKEY=''; // optional key built into the site so friends need nothing (owner's choice)
+const getKey=()=>{try{return localStorage.getItem(GK_KEY)||SHARED_GKEY}catch(e){return SHARED_GKEY}};
+function vPhoto(){
+  const P=S.ph??={team:null,game:null,busy:false,res:null,err:''},key=getKey();
+  if(!key)return `<h2>רישום מתמונה</h2><div class="card"><div class="sh on"><span>1</span>חיבור פעם אחת למפתח Gemini (חינם)</div>
+   <ol style="line-height:1.8;padding-inline-start:20px;margin:0 0 10px"><li>נכנסים ל-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> עם חשבון גוגל.</li><li>לוחצים <b>Create API key</b> ומעתיקים את המפתח (או משתמשים במפתח שכבר יש לך).</li><li>מדביקים כאן ולוחצים שמירה.</li></ol>
+   <input id="gkey" placeholder="AIza..." autocomplete="off" dir="ltr"><button class="btn pri" id="gkeysave" style="margin-top:8px">שמירה</button>
+   <p class="mute">המפתח נשמר רק במכשיר הזה, ולא נשלח לשום מקום חוץ מגוגל.</p></div>`;
+  const ts=S.L.teams.filter(t=>t.league);
+  let gsel='';if(P.team){const gs=S.L.games.filter(g=>(g.home===P.team||g.away===P.team)&&g.date<=todayStr()).reverse();
+    gsel=`<label for="phg" style="margin-top:10px">איזה משחק?</label><select id="phg"><option value="">בחר משחק</option>${gs.map(g=>`<option value="${esc(g.id)}"${P.game===g.id?' selected':''}>${esc(fmtDate(g.date))} נגד ${esc(team(opp(g,P.team)).name)}${g.score&&g.score!=='0-0'?' ('+esc(g.score)+')':''}</option>`).join('')}</select>`}
+  let out='';
+  if(P.busy)out=`<div class="card"><p class="step">קורא את התמונה… זה לוקח בערך חצי דקה</p></div>`;
+  else if(P.err)out=`<div class="card" style="border-color:var(--goal)"><b>לא הצלחתי:</b> ${esc(P.err)}</div>`;
+  else if(P.res){const sh=P.res.map((s,i)=>({...s,n:i+1,i:i+1,key:''}));
+    out=`<div class="card"><div class="sh on"><span>3</span>זיהיתי ${sh.length} זריקות. בדוק ושמור</div>
+     <div class="grid2"><div>${fieldSVG('phf',{lines:shotLines(sh,{num:true})})}${legend()}</div>
+     <div><div class="scroll"><table><thead><tr><th>#</th><th>שחקן</th><th>סוג</th><th>תוצאה</th><th></th></tr></thead><tbody>${sh.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(player(s.pid)?.num??'')} ${esc(pName(player(s.pid)))}</td><td>${esc(TYPES[s.type])}</td><td>${s.res==='-'?'גול':s.res==='o'?'החוצה':'החטאה'}</td><td><button class="x" data-phdel="${i}" aria-label="הסרה">✕</button></td></tr>`).join('')}</tbody></table></div>
+     <p class="mute">אחרי השמירה אפשר לתקן כל זריקה (✎) במסך המשחק.</p><button class="btn pri" id="phsave" style="width:100%;min-height:52px;font-size:18px">שמירה למשחק</button></div></div></div>`}
+  return `<h2>רישום מתמונה</h2><div class="card"><div class="sh on"><span>1</span>על איזו קבוצה הרישום?</div>
+   <select id="pht"><option value="">בחר קבוצה</option>${ts.map(t=>`<option value="${t.id}"${P.team===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select>${gsel}
+   ${P.team&&P.game?`<div class="sh on" style="margin-top:14px"><span>2</span>צלם או בחר תמונה של הדף</div><input type="file" id="phfile" accept="image/*"><p class="mute">אפשר כמה תמונות, אחת אחרי השנייה. צלם ישר מלמעלה ובאור טוב.</p>`:''}</div>${out}
+   <details class="card"><summary>הגדרות מפתח Gemini</summary><button class="btn" id="gkeydel" style="margin-top:8px">מחיקת המפתח מהמכשיר</button></details>`;
+}
+async function imgB64(file){const im=new Image();im.src=URL.createObjectURL(file);await im.decode();const m=1600,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+let GMODEL=null;
+async function geminiModel(key){if(GMODEL)return GMODEL;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key));const j=await r.json();
+  const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/flash/.test(n)&&!/lite|tts|image|live|audio|thinking|exp|preview/.test(n));
+  const v=n=>parseFloat((n.match(/(\d+(\.\d+)?)/)||[0,0])[1]);ms.sort((a,b)=>v(b)-v(a)||a.length-b.length);GMODEL=ms[0]||'gemini-flash-latest'}catch(e){GMODEL='gemini-flash-latest'}return GMODEL}
+function phPrompt(tid){const ro=roster(tid).map(p=>`${p.num??'?'} ${p.name}`).join('; ');
+ return `You read a handball goalkeeper's handwritten scouting sheet (photo). It charts shots by players of the team "${team(tid).name}". Roster (number name): ${ro}.
+Sheets come in two styles: (a) small drawings per player of a goal (rectangle, top) and the 6m/9m arcs below, with lines from the shooter's spot to a dot/circle inside or near the goal; (b) rows with player number, letter type, court position number and goal zone. Player names/numbers are written near each drawing or row.
+For EVERY shot return one object. Coordinates, as seen in the drawing:
+- court_x: shooter's sideways position from -1 (far left of the drawing) to 1 (far right), 0 = straight in front of the goal.
+- court_m: shooter's distance from the goal line in metres (about 4-6 = on the 6m line, 7-8 between, 9-11 = 9m line or further).
+- goal_x: where the ball went across the goal from 0 (left post as drawn) to 1 (right post); below 0 or above 1 if outside the frame.
+- goal_y: 0 = crossbar, 1 = floor; negative if over the bar.
+- result: "goal", "save", or "out". If a dot is filled it is usually a goal, an empty circle a save; '+' = save, '-' = goal; an X or a point outside the frame = out. If unsure use "save".
+- type: "jump" (A / בניתור), "stand" (B / בעמידה), "fast" (C / מתפרצת / fast break), "pen" (D / penalty / 7m). Default "jump".
+- style: "reg", "bounce" (bounced), "lob", "spin". Default "reg".
+- number: the player's jersey number if written, else null; name: the name as written, else null.
+- note: short text written next to the shot, else "".
+Return only JSON: {"shots":[...]} in the order the shots appear.`}
+async function readSheet(file){const P=S.ph,key=getKey();P.busy=true;P.err='';route();
+  try{const b64=await imgB64(file),model=await geminiModel(key);
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:phPrompt(P.team)},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}})});
+    const j=await r.json();if(!r.ok)throw new Error(j?.error?.message||('HTTP '+r.status));
+    const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const o=JSON.parse(txt.replace(/^```(json)?|```$/g,''));
+    const add=(o.shots||[]).map(x=>toShot(x,P.team)).filter(Boolean);if(!add.length)throw new Error('לא מצאתי זריקות בתמונה');
+    P.res=[...(P.res||[]),...add]}
+  catch(e){P.err=e.message==='Failed to fetch'?'אין חיבור לאינטרנט':String(e.message||e).slice(0,200)}
+  P.busy=false;route()}
+function toShot(x,tid){const n=v=>typeof v==='number'&&isFinite(v)?v:null;
+  const ro=roster(tid);let p=null;const num=parseInt(x.number);if(!isNaN(num))p=ro.find(q=>q.num===num);
+  if(!p&&x.name){const nm=String(x.name).trim();p=ro.find(q=>q.name.includes(nm)||(q.nick||'').includes(nm)||nm.includes(q.name.split(' ')[0]))}
+  if(!p){const name=String(x.name||('שחקן '+(isNaN(num)?'?':num))).slice(0,40);const ex=Object.entries(S.over).find(([k,o])=>o.custom&&o.team===tid&&(o.num===(isNaN(num)?null:num))&&o.name===name);
+    if(ex)p={id:ex[0]};else{const id='c:'+uid();S.over[id]={custom:true,name,num:isNaN(num)?null:num,team:tid,pos:''};S.P[id]={...S.over[id],id};save('players',id);p={id}}}
+  const type=TYPES[x.type]?x.type:'jump',res=x.result==='goal'?'-':x.result==='out'?'o':'+';
+  const gx=n(x.goal_x)??.5,gy=n(x.goal_y)??.5,g={x:Math.round(Math.max(-60,Math.min(360,gx*300))),y:Math.round(Math.max(-40,Math.min(200,gy*200)))};
+  let c=null;if(type!=='pen'){const cx=Math.max(-1,Math.min(1,n(x.court_x)??0)),a=cx*80*Math.PI/180,d=(Math.max(3,Math.min(13,n(x.court_m)??9))+1.5*Math.abs(Math.sin(a)))*20;c={x:Math.round(Math.max(0,Math.min(400,200+Math.sin(a)*d))),y:Math.round(Math.max(0,Math.min(270,Math.cos(a)*d)))}}
+  const s={id:uid(),pid:p.id,type,style:STYLES[x.style]?x.style:'reg',c,g,res,at:Date.now()};if(x.note)s.note=String(x.note).slice(0,200);return s}
 function vHome(){
   const lst=Object.entries(S.charts).filter(([k,c])=>(c.shots||[]).length&&!c.done&&gameById(c.game)).sort((a,b)=>(b[1].shots.at(-1).at||0)-(a[1].shots.at(-1).at||0));
   const cont=lst[0]&&(([k,c])=>{const g=gameById(c.game);return `<button class="tile big pri" data-chart="${esc(c.game)}" data-tid="${c.team}"${c.mine?' data-mine="1"':''}>${logo(c.team)}<span><b>להמשיך לרשום</b><small>${esc(team(c.team).name)} נגד ${esc(team(opp(g,c.team)).name)} · ${c.shots.length} זריקות</small></span></button>`})(lst[0]);
@@ -343,6 +406,7 @@ function vHome(){
    <a class="tile" href="#teams"><span class="ic">2</span><span><b>להתכונן ליריבה</b><small>בוחרים קבוצה ורואים לאן כל שחקן זורק, עם מסקנות.</small></span></a>
    <a class="tile" href="#me"><span class="ic">3</span><span><b>הסטטיסטיקה שלי</b><small>כמה עצרת, אחוז עצירה, ומאיפה הכי קשה לך.</small></span></a>
    <button class="tile" id="help2"><span class="ic">?</span><span><b>איך משתמשים</b><small>סיור קצר שמראה כל מסך.</small></span></button>
+   <a class="tile" href="#photo"><span class="ic">📷</span><span><b>רישום מתמונה</b><small>מצלמים דף שרשמת ביד, והזריקות נכנסות לבד.</small></span></a>
    <button class="tile" id="xfer"><span class="ic">⇅</span><span><b>גיבוי וייבוא</b><small>להכניס רישום שקיבלת כקוד, או לגבות את הנתונים שלך.</small></span></button>
    <button class="tile" id="a2hs"><span class="ic">📲</span><span><b>להוסיף למסך הבית</b><small>שייפתח בלחיצה אחת, כמו אפליקציה.</small></span></button></div>`;
 }
@@ -658,12 +722,20 @@ app.onclick=e=>{
   if(t.id==='chgame'){S.chart=null;S.pick=true;S.logT=null;scrollTo(0,0);return route()}
   if(t.id==='help2')return intro();
   if(t.id==='xfer')return xferDialog();
+  if(t.id==='gkeysave'){const v=$('#gkey').value.trim();if(v.length<20){toast('המפתח לא נראה תקין');return}try{localStorage.setItem(GK_KEY,v)}catch(e){}GMODEL=null;toast('המפתח נשמר');return route()}
+  if(t.id==='gkeydel'){try{localStorage.removeItem(GK_KEY)}catch(e){}GMODEL=null;return route()}
+  if(d.phdel!=null){S.ph.res.splice(+d.phdel,1);if(!S.ph.res.length)S.ph.res=null;return route()}
+  if(t.id==='phsave'){const P=S.ph,k=chartKey(P.game,P.team);const c=S.charts[k]??={game:P.game,team:P.team,shots:[]};c.shots.push(...P.res);c.done=true;save('charts',k);toast(`נשמרו ${P.res.length} זריקות`);
+    S.ph={team:P.team,game:null,busy:false,res:null,err:''};S.chart=k;S.pick=false;location.hash='log';return}
   if(t.id==='a2hs'){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);dialog(`<h2>להוסיף למסך הבית</h2>${ios?`<ol style="font-size:17px;line-height:1.7;padding-inline-start:20px"><li>פתח את הקישור ב-<b>Safari</b>.</li><li>לחץ על כפתור השיתוף (ריבוע עם חץ למעלה) בתחתית המסך.</li><li>גלול ולחץ <b>"הוספה למסך הבית"</b>, ואז <b>"הוסף"</b>.</li></ol>`:`<ol style="font-size:17px;line-height:1.7;padding-inline-start:20px"><li>פתח את הקישור ב-<b>Chrome</b>.</li><li>לחץ על שלוש הנקודות ⋮ למעלה.</li><li>לחץ <b>"הוספה למסך הבית"</b> (או "התקנת אפליקציה"), ואז <b>"הוספה"</b>.</li></ol>`}<p class="mute">אחרי זה יופיע אייקון במסך הבית, והאפליקציה תיפתח ממנו ישר. הנתונים נשארים באותו טלפון.</p>`,()=>{});return}
   if(d.ci!=null){S.over.__me={...(S.over.__me||{}),ci:+d.ci};save('players','__me');applyTheme();return route()}
 };
 app.onchange=e=>{const t=e.target;
   if(t.id==='gfc'){S.gf.comp=t.value;return route()}if(t.id==='gft'){S.gf.team=t.value;return route()}if(t.id==='gfw'){S.gf.when=t.value;return route()}
   if(t.id==='fg'){S.f.game=t.value;return route()}
+  if(t.id==='pht'){S.ph.team=+t.value||null;S.ph.game=null;S.ph.res=null;return route()}
+  if(t.id==='phg'){S.ph.game=t.value||null;S.ph.res=null;return route()}
+  if(t.id==='phfile'&&t.files[0]){readSheet(t.files[0]);return}
   if(t.id==='myteam'){const v=+t.value||null;S.over.__me={...(S.over.__me||{}),team:v,ci:0};save('players','__me');applyTheme().then(route);return route()}
   if(t.id==='mine'){const c=S.charts[S.chart];c.mine=t.checked;S.gkMe=true;save('charts',S.chart);return route()}
   if(t.id==='sfile'&&t.files[0])upload(t.files[0],S.sel,$('#supl'));

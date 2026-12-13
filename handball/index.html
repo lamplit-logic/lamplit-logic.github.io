@@ -62,6 +62,8 @@ svg.court,svg.goalsvg{width:100%;height:auto;display:block;touch-action:manipula
 svg text{font-family:Rubik,sans-serif}
 .res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
 .res .ou{background:#64748b}
+.hlon line{stroke-width:4.5}.hlon circle{stroke-width:4.5}tr.hlrow{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.hlinfo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tile{display:flex;gap:14px;align-items:center;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;color:inherit;text-decoration:none;cursor:pointer;font:inherit;min-height:110px;box-shadow:0 6px 18px -10px rgb(0 0 0/.2)}
 .tile:hover{border-color:var(--acc)}.tile b{display:block;font-size:20px;font-weight:900}.tile small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
@@ -153,7 +155,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDate=s=>{const[y,m,d]=String(s).split('-');return d+'/'+m+'/'+(y||'').slice(2)};
 const tc=t=>`var(--${TYPES[t]?t:'jump'})`;
-const NEWSEL=()=>({pid:null,type:'jump',style:'reg',c:null,g:null,a:null,note:'',v:'',vid:null,vname:''});
+const NEWSEL=()=>({pid:null,type:'jump',style:'reg',c:null,g:null,a:null,k:null,note:'',v:'',vid:null,vname:''});
 const NEWF=()=>({types:[],styles:[],bands:[],area:null,game:'all'});
 const S={L:null,T:{},P:{},over:{},charts:{},db:null,assets:null,local:false,view:'home',team:null,logT:null,pick:false,pid:null,chart:null,
   sel:NEWSEL(),f:NEWF(),gf:{comp:'all',team:'all',when:'next'}};
@@ -166,7 +168,7 @@ const gDraw=g=>({x:GX+g.x*GK,y:GY+g.y*GK});
 const PEN={x:200,y:140};
 const isOutG=g=>g&&(g.x<0||g.x>300||g.y<0);
 const onT=s=>s.res!=='o';
-function arrowSVG(a,c,col,w=2.6){if(!a||!c)return '';const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy);if(L<8)return '';const k=Math.min(40,L*.25),mx=(a.x+c.x)/2-dy/L*k,my=(a.y+c.y)/2+dx/L*k;const ex=c.x-(c.x-mx)/Math.hypot(c.x-mx,c.y-my)*9,ey=c.y-(c.y-my)/Math.hypot(c.x-mx,c.y-my)*9;const ux=(c.x-mx)/Math.hypot(c.x-mx,c.y-my),uy=(c.y-my)/Math.hypot(c.x-mx,c.y-my),h=11;const bx=ex-ux*h,by=ey-uy*h;
+function arrowSVG(a,c,col,w=2.6,via=null){if(!a||!c)return '';const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy);if(L<8)return '';const k=Math.min(40,L*.25);let mx=(a.x+c.x)/2-dy/L*k,my=(a.y+c.y)/2+dx/L*k;if(via){mx=2*via.x-(a.x+c.x)/2;my=2*via.y-(a.y+c.y)/2;if(Math.hypot(c.x-mx,c.y-my)<2){mx=(a.x+c.x)/2;my=(a.y+c.y)/2}}const ex=c.x-(c.x-mx)/Math.hypot(c.x-mx,c.y-my)*9,ey=c.y-(c.y-my)/Math.hypot(c.x-mx,c.y-my)*9;const ux=(c.x-mx)/Math.hypot(c.x-mx,c.y-my),uy=(c.y-my)/Math.hypot(c.x-mx,c.y-my),h=11;const bx=ex-ux*h,by=ey-uy*h;
   return `<path d="M${a.x},${a.y} Q${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="7 5" opacity=".85"/><polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(bx-uy*6).toFixed(1)},${(by+ux*6).toFixed(1)} ${(bx+uy*6).toFixed(1)},${(by-ux*6).toFixed(1)}" fill="${col}" opacity=".9"/>`}
 const xMark=(x,y,col,r=7)=>`<path d="M${x-r},${y-r}L${x+r},${y+r}M${x+r},${y-r}L${x-r},${y+r}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
 function distOf(c){const ax=Math.abs(c.x-200);return ax<=30?c.y:Math.hypot(ax-30,c.y)}
@@ -216,8 +218,8 @@ const svCol=p=>`hsl(${Math.round(p*1.2)} 70% 42%)`;
 function zoneStatsSVG(zs){return Object.entries(zs).filter(([z])=>z!=='P'&&ZC[z]).map(([z,v])=>{const[x,y]=ZC[z],p=pct(v.sv,v.n);return `<g><rect x="${x-34}" y="${y-17}" width="68" height="34" rx="9" fill="${svCol(p)}" opacity=".92"/><text x="${x}" y="${y-2}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">${p}%</text><text x="${x}" y="${y+12}" font-size="10.5" fill="#fff" text-anchor="middle">${v.sv}/${v.n}</text><title>${areaName(z)}: ${v.sv} עצירות מתוך ${v.n}</title></g>`}).join('')}
 function goalStatsSVG(gs){return Object.entries(gs).map(([k,v])=>{const[c,r]=k.split('_').map(Number),x=GX+c*80+40,y=GY+r*53.33+27,p=pct(v.sv,v.n);return `<g><rect x="${x-36}" y="${y-21}" width="72" height="42" rx="8" fill="${svCol(p)}" opacity=".9"/><text x="${x}" y="${y}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${p}%</text><text x="${x}" y="${y+15}" font-size="11" fill="#fff" text-anchor="middle">${v.sv}/${v.n}</text></g>`}).join('')}
 function shotLines(sh,o={}){
-  return sh.map(s=>{const c=s.type==='pen'?PEN:s.c,g=s.g&&gDraw(s.g);if(!g)return '';const col=tc(s.type),goal=s.res==='-',out=s.res==='o',fa=o.faint?' opacity=".28"':'';
-    return `<g${fa}>${c?`<line x1="${c.x}" y1="${c.y}" x2="${g.x}" y2="${g.y}" stroke="${col}" stroke-width="${o.faint?2:2.6}" opacity=".8"${out?' stroke-dasharray="3 5"':''}/><circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${col}"/>`:''}${c&&s.a?arrowSVG(s.a,c,col,o.faint?1.8:2.4):''}
+  return sh.map(s=>{const c=s.type==='pen'?PEN:s.c,g=s.g&&gDraw(s.g);if(!g)return '';const col=tc(s.type),goal=s.res==='-',out=s.res==='o',dim=o.hlId&&s.id!==o.hlId,on=o.hlId&&s.id===o.hlId,fa=o.faint?' opacity=".28"':dim?' opacity=".12"':'';
+    return `<g${fa}${o.hl?` data-hl="${esc(s.id)}" style="cursor:pointer"`:''}${on?' class="hlon"':''}>${c?`<line x1="${c.x}" y1="${c.y}" x2="${g.x}" y2="${g.y}" stroke="${col}" stroke-width="${o.faint?2:2.6}" opacity=".8"${out?' stroke-dasharray="3 5"':''}/><circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${col}"/>`:''}${c&&s.a?arrowSVG(s.a,c,col,o.faint?1.8:on?3.6:2.4,s.k):''}${c&&s.a&&o.num&&s.n&&!o.faint?`<circle cx="${s.a.x}" cy="${s.a.y}" r="8" fill="${col}"/><text x="${s.a.x}" y="${s.a.y+3.5}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#fff">${s.n}</text>`:''}
     ${out?xMark(g.x,g.y,col,o.num?9:7):`<circle cx="${g.x}" cy="${g.y}" r="${o.num?10:7}" fill="${goal?col:'var(--card)'}" stroke="${col}" stroke-width="3.5"/>`}${o.num&&s.n&&!out?`<text x="${g.x}" y="${g.y+4}" font-size="11" font-weight="800" text-anchor="middle" fill="${goal?'#fff':col}">${s.n}</text>`:''}${o.num&&s.n&&out?`<text x="${g.x}" y="${g.y-12}" font-size="11" font-weight="800" text-anchor="middle" fill="${col}">${s.n}</text>`:''}
     <title>${esc(TYPES[s.type])} · ${esc(areaName(areaOf(s)))} · ${goal?'גול':out?'מחוץ למסגרת':o.me?'הצלה':'החטאה'}</title></g>`}).join('');
 }
@@ -477,10 +479,10 @@ function vLog(){
   const goals=shots.filter(s=>s.res==='-').length,outs=shots.filter(s=>s.res==='o').length,pen=sel.type==='pen',meGk=c.mine&&S.gkMe!==false,svW=meGk?'הצלה':'החטאה';
   const cc=pen?PEN:sel.c,ready=sel.pid&&sel.g&&cc,gOut=isOutG(sel.g);
   const cur=!sel.pid?1:(!cc||!sel.g)?3:4,SH=(n,t)=>`<div class="sh${cur===n?' on':''}${n<cur?' ok':''}"><span>${n<cur?'✓':n}</span>${t}</div>`;
-  const step=S.amode?'לחץ במגרש מאיפה הוא התחיל לרוץ':!sel.pid?'בחר מי זרק':!cc?'לחץ במגרש מאיפה נזרק':!sel.g?'לחץ בשער לאן הלך (גם מחוץ למסגרת)':gOut?'מחוץ למסגרת':`גול, ${svW} או החוצה?`;
+  const step=S.amode==='k'?'לחץ במגרש דרך איפה הוא רץ, כדי לכופף את החץ':S.amode?'לחץ במגרש מאיפה הוא התחיל לרוץ':!sel.pid?'בחר מי זרק':!cc?'לחץ במגרש מאיפה נזרק':!sel.g?'לחץ בשער לאן הלך (גם מחוץ למסגרת)':gOut?'מחוץ למסגרת':`גול, ${svW} או החוצה?`;
   const prev=sel.pid?shots.filter(s=>s.pid===sel.pid):[];
   let marks='';if(cc&&sel.g){const gd=gDraw(sel.g);marks=`<line x1="${cc.x}" y1="${cc.y}" x2="${gd.x}" y2="${gd.y}" stroke="${tc(sel.type)}" stroke-width="4" stroke-dasharray="8 6"/>`}
-  if(cc&&sel.a)marks+=arrowSVG(sel.a,cc,tc(sel.type),3.5);if(sel.a)marks+=`<circle cx="${sel.a.x}" cy="${sel.a.y}" r="6" fill="${tc(sel.type)}"/>`;
+  if(cc&&sel.a)marks+=arrowSVG(sel.a,cc,tc(sel.type),3.5,sel.k);if(sel.k)marks+=`<circle cx="${sel.k.x}" cy="${sel.k.y}" r="5" fill="none" stroke="${tc(sel.type)}" stroke-width="2"/>`;if(sel.a)marks+=`<circle cx="${sel.a.x}" cy="${sel.a.y}" r="6" fill="${tc(sel.type)}"/>`;
   if(cc)marks+=marker(cc.x,cc.y);if(sel.g){const gd=gDraw(sel.g);marks+=marker(gd.x,gd.y)}
   return `<div class="card hd lhd">${logo(c.team)}<div><b>${esc(team(c.team).name)}</b> <span class="mute">נגד ${esc(team(opp(g,c.team)).name)} · ${esc(fmtDate(g.date))}</span></div>
    <div class="kpis sm"><span><b>${shots.length}</b> זריקות</span><span class="plus">${shots.length-goals-outs} ${meGk?'הצלות':'החטאות'}</span>${outs?`<span>${outs} החוצה</span>`:''}<span class="minus">${goals} גולים</span></div>
@@ -492,7 +494,7 @@ function vLog(){
    ${c.mine?`<div class="chips" style="margin-top:10px"><span class="mute" style="align-self:center">בשער:</span><button class="chip sm" data-gk="me" aria-pressed="${S.gkMe!==false}">אני</button><button class="chip sm" data-gk="other" aria-pressed="${S.gkMe===false}">שוער אחר</button></div>`:`<label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mine" style="width:auto;min-height:0"> אני השוער במשחק הזה</label>`}</div>
   </div><div>
    <div class="card">${SH(3,'מאיפה ולאן? לחץ במגרש ואז בשער')}<p class="step">${step}</p>${fieldSVG('lfield',{tap:true,lines:shotLines(prev,{faint:true}),marks})}
-   ${pen?'':`<div class="amode"><button class="chip sm" id="amode" aria-pressed="${!!S.amode}">↪ מאיפה הגיע לזריקה (לא חובה)</button>${sel.a?'<button class="chip sm" id="aclear">מחק חץ</button>':''}</div>`}
+   ${pen?'':`<div class="amode"><button class="chip sm" id="amode" aria-pressed="${S.amode==='a'}">↪ מאיפה הגיע לזריקה (לא חובה)</button>${sel.a?`<button class="chip sm" id="abend" aria-pressed="${S.amode==='k'}">⤸ כופף את החץ</button>${sel.k?'<button class="chip sm" id="astraight">חץ רגיל</button>':''}<button class="chip sm" id="aclear">מחק חץ</button>`:''}</div>`}
    ${SH(4,'מה קרה?')}<div class="res" style="margin-top:4px"><button class="sv" data-res="+" ${ready&&!gOut?'':'disabled'}>${svW}</button><button class="gl" data-res="-" ${ready&&!gOut?'':'disabled'}>גול</button><button class="ou" data-res="o" ${ready?'':'disabled'}>החוצה</button></div>
    <details style="margin-top:10px"${sel.note||sel.v||sel.vid?' open':''}><summary>הערה וסרטון לזריקה</summary>${mediaFields(sel,'s')}</details></div>
   </div></div>
@@ -515,9 +517,11 @@ function vids(s){const a=[];if(s.vid)a.push(`<a href="/_blob/${encodeURIComponen
 const goalWord=s=>!s.g?'':isOutG(s.g)?(s.g.y<0?'מעל המשקוף':s.g.x<0?'החוצה מימינך':'החוצה משמאלך'):VN[V(s.g)]+' '+HN[H(s.g)];
 function shotTable(sh,o={}){
   if(!sh.length)return '<p class="mute">אין זריקות עדיין.</p>';
-  return `<div class="scroll"><table><thead><tr><th>#</th>${o.game?'<th>משחק</th>':''}<th>שחקן</th><th>סוג</th><th>מאיפה</th><th>לאן</th><th>תוצאה</th><th>הערה</th><th></th></tr></thead><tbody>${sh.map(s=>{const p=player(s.pid);return `<tr><td><span class="dot${s.res==='-'?'':s.res==='o'?' ou':' sv'}" style="--c:${tc(s.type)}">${s.n??s.i}</span></td>${o.game?`<td>${esc(fmtDate(s.date))} נגד ${esc(team(s.opp).name)}</td>`:''}<td>${esc(p?.num??'')} ${esc(pName(p))}</td><td><span class="pill" style="--c:${tc(s.type)}">${esc(TYPES[s.type])}</span>${s.style&&s.style!=='reg'?' '+esc(STYLES[s.style]):''}</td><td>${esc(areaName(areaOf(s)))}</td><td>${esc(goalWord(s))}</td><td class="${s.res==='-'?'minus':s.res==='o'?'mute':'plus'}">${s.res==='-'?'גול':s.res==='o'?'החוצה':o.me?'הצלה':'החטאה'}</td><td>${esc(s.note||'')}${s.note&&vids(s)?' · ':''}${vids(s)}</td><td style="white-space:nowrap"><button class="x" data-edit="${esc(s.key)}|${esc(s.id)}" aria-label="עריכה">✎</button>${o.del?`<button class="x" data-del="${esc(s.key)}|${esc(s.id)}" aria-label="מחיקה">✕</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr><th>#</th>${o.game?'<th>משחק</th>':''}<th>שחקן</th><th>סוג</th><th>מאיפה</th><th>לאן</th><th>תוצאה</th><th>הערה</th><th></th></tr></thead><tbody>${sh.map(s=>{const p=player(s.pid);return `<tr${o.hl?` data-hl="${esc(s.id)}" style="cursor:pointer"${S.hl===s.id?' class="hlrow"':''}`:''}><td><span class="dot${s.res==='-'?'':s.res==='o'?' ou':' sv'}" style="--c:${tc(s.type)}">${s.n??s.i}</span></td>${o.game?`<td>${esc(fmtDate(s.date))} נגד ${esc(team(s.opp).name)}</td>`:''}<td>${esc(p?.num??'')} ${esc(pName(p))}</td><td><span class="pill" style="--c:${tc(s.type)}">${esc(TYPES[s.type])}</span>${s.style&&s.style!=='reg'?' '+esc(STYLES[s.style]):''}</td><td>${esc(areaName(areaOf(s)))}</td><td>${esc(goalWord(s))}</td><td class="${s.res==='-'?'minus':s.res==='o'?'mute':'plus'}">${s.res==='-'?'גול':s.res==='o'?'החוצה':o.me?'הצלה':'החטאה'}</td><td>${esc(s.note||'')}${s.note&&vids(s)?' · ':''}${vids(s)}</td><td style="white-space:nowrap"><button class="x" data-edit="${esc(s.key)}|${esc(s.id)}" aria-label="עריכה">✎</button>${o.del?`<button class="x" data-del="${esc(s.key)}|${esc(s.id)}" aria-label="מחיקה">✕</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function myConc(){const v=(S.over[S.pid]||{}).my||'';return `<div class="card"><h3>המסקנות שלי</h3><textarea id="myc" rows="4" placeholder="מה אתה לומד עליו? למשל: מזייף לגבוה ויורד לנמוך, אוהב לשמאל שלי מ-9...">${esc(v)}</textarea><div class="mute" id="mycs" style="margin-top:4px;font-size:13px">${v?'נשמר':'נשמר אוטומטית'}</div></div>`}
+function hlInfo(sh){const s=sh.find(x=>x.id===S.hl);if(!s)return '';const p=player(s.pid);
+  return `<div class="hlinfo"><span class="dot${s.res==='-'?'':s.res==='o'?' ou':' sv'}" style="--c:${tc(s.type)}">${s.n}</span><span><b>${esc(TYPES[s.type])}</b>${s.style&&s.style!=='reg'?' · '+esc(STYLES[s.style]):''} · ${esc(areaName(areaOf(s)))} → ${esc(goalWord(s))} · <b>${s.res==='-'?'גול':s.res==='o'?'החוצה':'החטאה'}</b>${s.a?' · עם מהלך':''}${s.date?` · ${esc(fmtDate(s.date))}`:''}${s.note?` · ${esc(s.note)}`:''}${S.pid.startsWith('*')?` · ${esc(p?.num??'')} ${esc(pName(p))}`:''}</span><button class="btn" data-hl="" style="margin-inline-start:auto">הצג את כולן</button></div>`}
 function vPlayer(){
   const isTeam=S.pid.startsWith('*'),p=isTeam?null:player(S.pid),tid=isTeam?+S.pid.slice(1):p?.team;
   const all=(isTeam?allShots().filter(s=>s.team===tid):allShots().filter(s=>s.pid===S.pid)).map((s,i)=>({...s,n:i+1}));
@@ -529,7 +533,7 @@ function vPlayer(){
   const fil=f.types.length||f.styles.length||f.bands.length||f.area||f.game!=='all';
   return `<button class="btn" id="back">→ ${esc(team(tid).name)}</button><div style="height:10px"></div>${head}
   ${all.length?`<div class="grid2"><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.area?` <span class="pill" style="--c:var(--blue)">${esc(areaName(f.area))}</span>`:''}</h3>
-     ${fieldSVG('pfield',{areas:true,area:f.area,lines:shotLines(sh,{num:true}),heat:heatOf(sh)})}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על אזור במגרש כדי לראות רק זריקות ממנו. המספר בעיגול הוא סדר הזריקה.</p></div>
+     ${fieldSVG('pfield',{areas:true,area:f.area,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזור במגרש כדי לסנן לפי מקום.</p></div>
    <div>${myConc()}<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>
    <div class="card"><h3>סינון</h3>
     <div class="chips">${Object.entries(TYPES).map(([k,v])=>{const n=cnt(s=>s.type,k);return `<button class="chip ty" style="--c:${tc(k)}" data-ft="${k}" aria-pressed="${f.types.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
@@ -537,7 +541,7 @@ function vPlayer(){
     <div class="chips" style="margin-top:8px">${Object.entries(STYLES).map(([k,v])=>{const n=cnt(s=>s.style||'reg',k);return `<button class="chip sm" data-fs="${k}" aria-pressed="${f.styles.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     ${games.length>1?`<label for="fg" style="margin-top:10px">משחק</label><select id="fg"><option value="all">כל המשחקים (${games.length})</option>${games.map(id=>{const g=gameById(id);return `<option value="${esc(id)}"${f.game===id?' selected':''}>${g?esc(fmtDate(g.date))+' נגד '+esc(team(opp(g,tid)).name):'?'}</option>`}).join('')}</select>`:''}
     ${fil?'<button class="btn" id="fclear" style="margin-top:10px">ניקוי סינון</button>':''}</div></div></div>
-  <div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true})}</div>`
+  <div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true,hl:true})}</div>`
   :`${myConc()}<div class="card"><p>עוד אין זריקות ${isTeam?'לקבוצה':'לשחקן הזה'}. בחר משחק של ${esc(team(tid).name)} מ<a href="#team-${tid}">דף הקבוצה</a> ורשום אותו.</p></div>`}`;
 }
 
@@ -650,20 +654,20 @@ function addPlayer(tid){
 }
 function editShot(key,id){
   const c=S.charts[key],s=c?.shots?.find(x=>x.id===id);if(!s)return;
-  const t={c:s.c&&{...s.c},g:s.g&&{...s.g},a:s.a&&{...s.a},vid:s.vid,vname:s.vname,am:false};
-  const draw=f=>{const ty=f.querySelector('#et').value,cc=ty==='pen'?PEN:t.c;let m='';if(cc&&t.g){const gd=gDraw(t.g);m=`<line x1="${cc.x}" y1="${cc.y}" x2="${gd.x}" y2="${gd.y}" stroke="${tc(ty)}" stroke-width="4"/>`}if(cc&&t.a&&ty!=='pen')m+=arrowSVG(t.a,cc,tc(ty),3.5);if(cc)m+=marker(cc.x,cc.y);if(t.g){const gd=gDraw(t.g);m+=marker(gd.x,gd.y)}$('#efw').innerHTML=fieldSVG('efield',{tap:true,marks:m})};
+  const t={c:s.c&&{...s.c},g:s.g&&{...s.g},a:s.a&&{...s.a},k:s.k&&{...s.k},vid:s.vid,vname:s.vname,am:false};
+  const draw=f=>{const ty=f.querySelector('#et').value,cc=ty==='pen'?PEN:t.c;let m='';if(cc&&t.g){const gd=gDraw(t.g);m=`<line x1="${cc.x}" y1="${cc.y}" x2="${gd.x}" y2="${gd.y}" stroke="${tc(ty)}" stroke-width="4"/>`}if(cc&&t.a&&ty!=='pen')m+=arrowSVG(t.a,cc,tc(ty),3.5,t.k);if(cc)m+=marker(cc.x,cc.y);if(t.g){const gd=gDraw(t.g);m+=marker(gd.x,gd.y)}$('#efw').innerHTML=fieldSVG('efield',{tap:true,marks:m})};
   dialog(`<h2>עריכת זריקה ${c.shots.indexOf(s)+1}</h2><div class="row"><div><label for="ep">שחקן</label><select id="ep">${roster(c.team).map(p=>`<option value="${esc(p.id)}"${p.id===s.pid?' selected':''}>${esc(p.num??'')} ${esc(pName(p))}</option>`).join('')}</select></div>
   <div><label for="et">סוג</label><select id="et">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${s.type===k?' selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="es">סגנון</label><select id="es">${Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${s.style===k?' selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="er">תוצאה</label><select id="er"><option value="+"${s.res==='+'?' selected':''}>${c.mine&&s.gk!=='other'?'הצלה':'החטאה'}</option><option value="-"${s.res==='-'?' selected':''}>גול</option><option value="o"${s.res==='o'?' selected':''}>מחוץ למסגרת</option></select></div></div>
-  <p class="mute">לחץ על המגרש או על השער כדי לשנות מיקום.</p><div class="amode"><button type="button" class="chip sm" id="edel" style="color:var(--goal);border-color:var(--goal)">🗑 מחיקת הזריקה</button><button type="button" class="chip sm" id="eam">↪ סמן מאיפה הגיע</button><button type="button" class="chip sm" id="eac">מחק חץ</button></div><div id="efw" style="max-width:420px;margin:auto"></div>${mediaFields(s,'e')}`,f=>{
+  <p class="mute">לחץ על המגרש או על השער כדי לשנות מיקום.</p><div class="amode"><button type="button" class="chip sm" id="edel" style="color:var(--goal);border-color:var(--goal)">🗑 מחיקת הזריקה</button><button type="button" class="chip sm" id="eam">↪ סמן מאיפה הגיע</button><button type="button" class="chip sm" id="ebend">⤸ כופף חץ</button><button type="button" class="chip sm" id="eac">מחק חץ</button></div><div id="efw" style="max-width:420px;margin:auto"></div>${mediaFields(s,'e')}`,f=>{
     const v=q=>f.querySelector(q)?.value??'';
-    Object.assign(s,{pid:v('#ep'),type:v('#et'),style:v('#es'),res:v('#er'),c:v('#et')==='pen'?null:t.c,g:t.g});if(t.a&&s.c)s.a=t.a;else delete s.a;
+    Object.assign(s,{pid:v('#ep'),type:v('#et'),style:v('#es'),res:v('#er'),c:v('#et')==='pen'?null:t.c,g:t.g});if(t.a&&s.c){s.a=t.a;if(t.k)s.k=t.k;else delete s.k}else{delete s.a;delete s.k}
     const n=v('#enote').trim();if(n)s.note=n;else delete s.note;const u=v('#ev').trim();if(/^https:\/\//.test(u))s.v=u;else delete s.v;
     if(t.vid){s.vid=t.vid;s.vname=t.vname}
     save('charts',key);route();
   },f=>{draw(f);
-    f.onclick=e=>{if(e.target.id==='edel'){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ללחוץ שוב כדי למחוק';return}const d=$('#dlg');d.returnValue='';d.close();delShot(key,id);route();return}if(e.target.id==='eam'){t.am=!t.am;e.target.setAttribute('aria-pressed',t.am);return}if(e.target.id==='eac'){t.a=null;draw(f);return}const sv=e.target.closest('svg.tap');if(!sv)return;const r=readTap(sv,e);if(r.kind==='c'&&t.am){t.a=r.pt;t.am=false;f.querySelector('#eam').setAttribute('aria-pressed','false')}else t[r.kind]=r.pt;draw(f)};
+    f.onclick=e=>{if(e.target.id==='edel'){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ללחוץ שוב כדי למחוק';return}const d=$('#dlg');d.returnValue='';d.close();delShot(key,id);route();return}const pr=()=>{f.querySelector('#eam').setAttribute('aria-pressed',t.am==='a');f.querySelector('#ebend').setAttribute('aria-pressed',t.am==='k')};if(e.target.id==='eam'){t.am=t.am==='a'?false:'a';pr();return}if(e.target.id==='ebend'){if(!t.a){toast('קודם סמן מאיפה הגיע');return}t.am=t.am==='k'?false:'k';pr();return}if(e.target.id==='eac'){t.a=null;t.k=null;draw(f);return}const sv=e.target.closest('svg.tap');if(!sv)return;const r=readTap(sv,e);if(r.kind==='c'&&t.am==='k'){t.k=r.pt;t.am=false;pr()}else if(r.kind==='c'&&t.am){t.a=r.pt;t.k=null;t.am=false;pr()}else t[r.kind]=r.pt;draw(f)};
     f.querySelector('#et').onchange=()=>draw(f);
     const fi=f.querySelector('#efile');if(fi)fi.onchange=()=>fi.files[0]&&upload(fi.files[0],t,f.querySelector('#eupl'));
   });
@@ -692,9 +696,10 @@ async function upload(file,target,el){
 const app=$('#app');
 const tog=(a,k)=>a.includes(k)?a.filter(x=>x!==k):[...a,k];
 app.onclick=e=>{
-  const t=e.target.closest('[data-area],button,a,svg.tap');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-area],[data-hl],button,a,svg.tap');if(!t)return;const d=t.dataset;
+  if(d.hl!=null&&!e.target.closest('button[data-edit],button[data-del]')){S.hl=d.hl&&S.hl!==d.hl?d.hl:null;return route()}
   if(d.area&&!t.closest('.sc')){S.f.area=S.f.area===d.area?null:d.area;return route()}
-  if(d.player){S.pid=d.player;S.view='player';S.f=NEWF();route();scrollTo(0,0);return}
+  if(d.player){S.pid=d.player;S.view='player';S.f=NEWF();S.hl=null;route();scrollTo(0,0);return}
   if(t.id==='back'){S.pid=null;S.view='team';route();scrollTo(0,0);return}
   if(t.id==='editp')return editPlayer(player(S.pid));
   if(d.chart){const k=chartKey(d.chart,+d.tid);if(!S.charts[k])S.charts[k]={game:d.chart,team:+d.tid,shots:[]};if(d.mine&&!S.charts[k].mine){S.charts[k].mine=true;S.gkMe=true;if(S.charts[k].shots.length)save('charts',k)}S.allRows=false;S.chart=k;S.sel=NEWSEL();try{localStorage.setItem('gkstats-last',k)}catch(e){}S.pid=null;if(location.hash==='#log'){S.view='log';route()}else location.hash='log';scrollTo(0,0);return}
@@ -702,13 +707,15 @@ app.onclick=e=>{
   if(t.id==='addp')return addPlayer(S.charts[S.chart].team);
   if(d.type){S.sel.type=d.type;return route()}
   if(d.style){S.sel.style=d.style;return route()}
-  if(t.id==='amode'){S.amode=!S.amode;return route()}
-  if(t.id==='aclear'){S.sel.a=null;S.amode=false;return route()}
-  if(t.id==='lfield'){const r=readTap(t,e);if(r.kind==='c'&&S.amode){S.sel.a=r.pt;S.amode=false;if(S.sel.type==='pen')S.sel.type='jump';return route()}S.sel[r.kind]=r.pt;if(r.kind==='c'&&S.sel.type==='pen')S.sel.type='jump';return route()}
-  if(d.res){const c=S.charts[S.chart],s=S.sel;const o={id:uid(),pid:s.pid,type:s.type,style:s.style,c:s.type==='pen'?null:s.c,g:s.g,res:d.res,at:Date.now()};if(s.a&&s.type!=='pen')o.a=s.a;if(c.mine)o.gk=S.gkMe===false?'other':'me';
+  if(t.id==='amode'){S.amode=S.amode==='a'?false:'a';return route()}
+  if(t.id==='abend'){S.amode=S.amode==='k'?false:'k';return route()}
+  if(t.id==='astraight'){S.sel.k=null;S.amode=false;return route()}
+  if(t.id==='aclear'){S.sel.a=null;S.sel.k=null;S.amode=false;return route()}
+  if(t.id==='lfield'){const r=readTap(t,e);if(r.kind==='c'&&S.amode==='k'){S.sel.k=r.pt;S.amode=false;return route()}if(r.kind==='c'&&S.amode){S.sel.a=r.pt;S.sel.k=null;S.amode=false;if(S.sel.type==='pen')S.sel.type='jump';return route()}S.sel[r.kind]=r.pt;if(r.kind==='c'&&S.sel.type==='pen')S.sel.type='jump';return route()}
+  if(d.res){const c=S.charts[S.chart],s=S.sel;const o={id:uid(),pid:s.pid,type:s.type,style:s.style,c:s.type==='pen'?null:s.c,g:s.g,res:d.res,at:Date.now()};if(s.a&&s.type!=='pen'){o.a=s.a;if(s.k)o.k=s.k}if(c.mine)o.gk=S.gkMe===false?'other':'me';
     if(s.note.trim())o.note=s.note.trim();if(/^https:\/\//.test(s.v.trim()))o.v=s.v.trim();if(s.vid){o.vid=s.vid;o.vname=s.vname}
     c.shots.push(o);save('charts',S.chart);S.sel=NEWSEL();S.amode=false;toast(`זריקה ${c.shots.length}: ${d.res==='-'?'גול':d.res==='o'?'החוצה':o.gk==='me'?'הצלה':'החטאה'}`);return route()}
-  if(t.id==='undo'){const c=S.charts[S.chart];const last=c.shots.pop();save('charts',S.chart);toast('הזריקה האחרונה בוטלה');if(last){S.sel={...NEWSEL(),pid:last.pid,type:last.type,style:last.style,c:last.c,g:last.g,a:last.a||null}}return route()}
+  if(t.id==='undo'){const c=S.charts[S.chart];const last=c.shots.pop();save('charts',S.chart);toast('הזריקה האחרונה בוטלה');if(last){S.sel={...NEWSEL(),pid:last.pid,type:last.type,style:last.style,c:last.c,g:last.g,a:last.a||null,k:last.k||null}}return route()}
   if(d.del){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='למחוק?';t.classList.add('sure');setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='✕';t.classList.remove('sure')}},3000);return}
     const i=d.del.lastIndexOf('|');delShot(d.del.slice(0,i),d.del.slice(i+1));return route()}
   if(t.id==='finish'){const c=S.charts[S.chart];c.done=true;save('charts',S.chart);S.sel=NEWSEL();S.amode=false;toast('המשחק נשמר. אפשר לערוך בכל זמן');scrollTo(0,0);return route()}

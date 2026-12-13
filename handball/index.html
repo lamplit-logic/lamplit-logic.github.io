@@ -27,7 +27,7 @@ header h1 small{display:block;font-size:13px;font-weight:500;color:#aab1bb;lette
 nav{display:flex;gap:6px;overflow-x:auto;max-width:1180px;margin:12px auto 0}
 nav button{background:#1f242d;border:0;color:#d5dae1;font:500 16px Rubik,sans-serif;padding:8px 16px;min-height:42px;border-radius:999px;cursor:pointer;flex:none}
 nav button[aria-current=true]{background:var(--lime);color:#12151b;font-weight:700}
-main{max-width:1180px;margin:0 auto;padding:16px}
+main{max-width:1180px;margin:0 auto;padding:16px}@media(min-width:1500px){main{max-width:1420px}}
 h2{font-size:24px;margin:0 0 4px;line-height:1.15;font-weight:900}
 h3{font-size:17px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 6px 18px -10px rgb(0 0 0/.18)}
@@ -54,6 +54,12 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .tcard .logo{width:72px;height:72px}
 .tcard:hover{border-color:var(--acc);transform:translateY(-2px)}
 .tcard{transition:transform .15s,border-color .15s;border-radius:20px!important}
+.phwrap.one{grid-template-columns:minmax(0,1fr)}.phwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}.phwrap>*{min-width:0}
+.phpics{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.phpics img{width:100%;border-radius:12px;display:block;margin-bottom:10px;cursor:zoom-in}
+.phsel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.phsel label{margin-top:0!important}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--line,#c9ced8);border-radius:14px;padding:26px 14px;text-align:center;cursor:pointer;font-weight:700}.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}.drop input{max-width:100%}.drop .big{font-size:34px}.dk{display:none}
+@media(min-width:901px){.dk{display:inline}.mb{display:none}}
+@media(max-width:900px){.phwrap,.phsel{grid-template-columns:minmax(0,1fr)}.phpics{display:none}}
 .grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
 @media(max-width:780px){.grid2{grid-template-columns:minmax(0,1fr)}}
 svg.court,svg.goalsvg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
@@ -125,8 +131,11 @@ svg.field{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .sc .ar{pointer-events:none}
 .ins{margin:0;padding-inline-start:18px;font-size:14px;line-height:1.45}.ins li{margin-bottom:3px}
 .ins.lg{font-size:16px}.ins.lg li{margin-bottom:6px}
-.logwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
-@media(max-width:800px){.logwrap{grid-template-columns:minmax(0,1fr)}}
+.logwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"a b" "c b";grid-template-rows:auto 1fr;gap:0 14px;align-items:start}.logwrap>.la{grid-area:a}.logwrap>.lb{grid-area:b}.logwrap>.lc{grid-area:c}
+@media(min-width:801px){.logwrap>.lb{position:sticky;top:8px}#lfield{max-height:calc(100vh - 400px);min-height:340px}}
+.kbd{display:none}@media(min-width:901px){.kbd{display:block}}kbd{font:inherit;font-size:.8em;font-weight:700;border:1px solid var(--line,#c9ced8);border-bottom-width:2px;border-radius:5px;padding:0 5px;margin-inline:2px;background:var(--card,#fff)}
+@media(min-width:781px){.grid2.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:0 12px}
+@media(max-width:800px){.logwrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c";grid-template-rows:auto}}
 .lhd{padding:10px 14px}.lhd .logo{width:44px;height:44px}
 .kpis.sm{gap:12px;font-size:15px}.kpis.sm span{min-width:0}
 .step{margin:0 0 8px;font-weight:800;font-size:18px;text-align:center;color:var(--blue)}
@@ -330,6 +339,19 @@ function route(){
   const v={home:vHome,photo:vPhoto,teams:vTeams,team:vTeam,player:vPlayer,games:vGames,log:vLog,me:vMe}[S.view]||vHome;
   $('#app').innerHTML=(S.local&&S.view==='home'?'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>':'')+v();
 }
+addEventListener('keydown',e=>{
+  if(S.view!=='log'||e.ctrlKey||e.metaKey||e.altKey||$('#dlg')?.open||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;
+  const c=S.charts[S.chart];if(!c||c.done)return;
+  const k=e.code,click=sel=>{const b=$(sel);if(b&&!b.disabled){e.preventDefault();b.click()}};
+  if(/^Digit[1-4]$/.test(k)||/^Numpad[1-4]$/.test(k))return click(`[data-type="${Object.keys(TYPES)[+k.slice(-1)-1]}"]`);
+  if(k==='KeyS')return click('[data-res="+"]');if(k==='KeyG')return click('[data-res="-"]');if(k==='KeyO')return click('[data-res="o"]');
+  if(k==='KeyA')return click('#amode');if(k==='KeyZ')return click('#undo');
+  if(k==='Escape'&&(S.sel.c||S.sel.g||S.sel.a)){e.preventDefault();S.sel.c=null;S.sel.g=null;S.sel.a=null;S.sel.k=null;S.amode=false;route()}});
+const phReady=()=>S.view==='photo'&&S.ph?.team&&S.ph?.game&&!S.ph.busy&&getKey();
+addEventListener('dragover',e=>{if(!phReady())return;e.preventDefault();$('#phdrop')?.classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#phdrop')?.classList.remove('over')});
+addEventListener('drop',e=>{if(!phReady())return;e.preventDefault();const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f)readSheet(f);else{$('#phdrop')?.classList.remove('over');toast('צריך קובץ תמונה')}});
+addEventListener('paste',e=>{if(!phReady())return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();readSheet(f)}});
 function fromHash(){S.pid=null;const h=location.hash.slice(1);if(/^team-\d+$/.test(h)){S.view='team';S.team=+h.slice(5)}else S.view=['home','teams','games','log','me','photo'].includes(h)?h:'home'}
 addEventListener('hashchange',()=>{fromHash();route();scrollTo(0,0)});
 $('#help').onclick=()=>intro();
@@ -350,7 +372,7 @@ function vPhoto(){
    <p class="mute">המפתח נשמר רק במכשיר הזה, ולא נשלח לשום מקום חוץ מגוגל. קיבלת קישור הפעלה מחבר? פשוט פתח אותו.</p></div>`;
   const ts=S.L.teams.filter(t=>t.league);
   let gsel='';if(P.team){const gs=S.L.games.filter(g=>(g.home===P.team||g.away===P.team)&&g.date<=todayStr()).reverse();
-    gsel=`<label for="phg" style="margin-top:10px">איזה משחק?</label><select id="phg"><option value="">בחר משחק</option>${gs.map(g=>`<option value="${esc(g.id)}"${P.game===g.id?' selected':''}>${esc(fmtDate(g.date))} נגד ${esc(team(opp(g,P.team)).name)}${g.score&&g.score!=='0-0'?' ('+esc(g.score)+')':''}</option>`).join('')}</select>`}
+    gsel=`<div><label for="phg" style="margin-top:10px">איזה משחק?</label><select id="phg"><option value="">בחר משחק</option>${gs.map(g=>`<option value="${esc(g.id)}"${P.game===g.id?' selected':''}>${esc(fmtDate(g.date))} נגד ${esc(team(opp(g,P.team)).name)}${g.score&&g.score!=='0-0'?' ('+esc(g.score)+')':''}</option>`).join('')}</select></div>`}
   let out='';
   if(P.busy)out=`<div class="card"><p class="step">קורא את התמונה… זה יכול לקחת עד שתי דקות, אל תסגור את המסך</p></div>`;
   else if(P.err)out=`<div class="card" style="border-color:var(--goal)"><b>לא הצלחתי:</b> ${esc(P.err)}<br><button class="btn" id="gkeydel" style="margin-top:8px">להחליף מפתח</button></div>`;
@@ -359,10 +381,12 @@ function vPhoto(){
      <div class="grid2"><div>${fieldSVG('phf',{lines:shotLines(sh,{num:true})})}${legend()}</div>
      <div><div class="scroll"><table><thead><tr><th>#</th><th>שחקן</th><th>סוג</th><th>תוצאה</th><th></th></tr></thead><tbody>${sh.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(player(s.pid)?.num??'')} ${esc(pName(player(s.pid)))}</td><td>${esc(TYPES[s.type])}</td><td>${s.res==='-'?'גול':s.res==='o'?'החוצה':'החטאה'}</td><td><button class="x" data-phdel="${i}" aria-label="הסרה">✕</button></td></tr>`).join('')}</tbody></table></div>
      <p class="mute">אחרי השמירה אפשר לתקן כל זריקה (✎) במסך המשחק.</p><button class="btn pri" id="phsave" style="width:100%;min-height:52px;font-size:18px">שמירה למשחק</button></div></div></div>`}
-  return `<h2>רישום מתמונה</h2><div class="card"><div class="sh on"><span>1</span>על איזו קבוצה הרישום?</div>
-   <select id="pht"><option value="">בחר קבוצה</option>${ts.map(t=>`<option value="${t.id}"${P.team===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select>${gsel}
-   ${P.team&&P.game?`<div class="sh on" style="margin-top:14px"><span>2</span>צלם או בחר תמונה של הדף</div><input type="file" id="phfile" accept="image/*"><p class="mute">אפשר כמה תמונות, אחת אחרי השנייה. צלם ישר מלמעלה ובאור טוב.</p>`:''}</div>${out}`;
+  const pics=(P.imgs||[]).length?`<div class="card phpics"><div class="sh on"><span>📄</span>הדף שהעלית</div>${P.imgs.map(u=>`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="הדף שהעלית"></a>`).join('')}<p class="mute">השווה לטבלה. לחיצה על התמונה פותחת אותה בגודל מלא.</p></div>`:'';
+  return `<h2>רישום מתמונה</h2><div class="phwrap${pics?'':' one'}"><div><div class="card"><div class="sh on"><span>1</span>על איזו קבוצה ואיזה משחק?</div>
+   <div class="phsel"><div><label for="pht" style="margin-top:10px">קבוצה</label><select id="pht"><option value="">בחר קבוצה</option>${ts.map(t=>`<option value="${t.id}"${P.team===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>${gsel}</div>
+   ${P.team&&P.game?`<div class="sh on" style="margin-top:14px"><span>2</span>תמונה של הדף</div><label class="drop" id="phdrop"><span class="big">📷</span><span class="mb">צלם או בחר תמונה של הדף</span><span class="dk">גרור לכאן את התמונה, הדבק אותה (Ctrl+V) או לחץ לבחירת קובץ</span><input type="file" id="phfile" accept="image/*"></label><p class="mute">אפשר כמה תמונות, אחת אחרי השנייה. צלם ישר מלמעלה ובאור טוב.</p>`:''}</div>${out}</div>${pics}</div>`;
 }
+
 async function imgB64(file){const im=new Image();im.src=URL.createObjectURL(file);await im.decode();const m=1600,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
 let GMODEL=null;
 async function geminiModel(key){if(GMODEL)return GMODEL;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key));const j=await r.json();
@@ -382,7 +406,7 @@ For EVERY shot return one object. Coordinates, as seen in the drawing:
 - number: the player's jersey number if written, else null; name: the name as written, else null.
 - note: short text written next to the shot, else "".
 Return only JSON: {"shots":[...]} in the order the shots appear.`}
-async function readSheet(file){const P=S.ph,key=getKey();P.busy=true;P.err='';route();
+async function readSheet(file){const P=S.ph,key=getKey();try{(P.imgs??=[]).push(URL.createObjectURL(file))}catch(_){}P.busy=true;P.err='';route();
   try{const b64=await imgB64(file),model=await geminiModel(key);
     const call=m=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:phPrompt(P.team)},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}})});
     // streamed answer: data keeps flowing, so a phone or a mobile network does not drop a long wait
@@ -436,7 +460,7 @@ function vTeam(){
   ${active.length?`<h3>דוח הכנה: לאן כל שחקן זורק</h3><div class="scout">${active.map(({p,sh})=>`<button class="card sc" data-player="${esc(p.id)}"><div class="prow"><span class="num">${esc(p.num??'?')}</span><span><b>${esc(pName(p))}</b><br><span class="mute">${esc(p.role?ROLES[p.role]:p.pos||'')}${p.hand?' · '+(p.hand==='L'?'שמאלי':'ימני'):''}</span></span></div>
      ${fieldSVG('f'+esc(p.num)+Math.random().toString(36).slice(2,6),{lines:shotLines(sh),heat:heatOf(sh)})}<ul class="ins">${insights(sh).slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>${p.my?`<div class="myc"><b>המסקנות שלי:</b> ${esc(p.my)}</div>`:''}</button>`).join('')}</div>${legend()}`
    :`<div class="card"><b>עוד אין זריקות של ${esc(t.name)}.</b><p class="mute" style="margin:4px 0 0">בחר אחד מהמשחקים שלהם למטה, צפה בו ורשום את הזריקות. הדוח כאן יתמלא לבד.</p></div>`}
-  <div id="tourgames">${nextG?`<h3 style="margin-top:18px">המשחק הבא</h3>${matchCard(nextG,t.id)}`:''}</div><h3 style="margin-top:18px">כל המשחקים של ${esc(t.name)} ששוחקו העונה (${played.length})</h3>${played.map(g=>matchCard(g,t.id)).join('')||'<p class="mute">אין משחקים שכבר שוחקו.</p>'}
+  <div id="tourgames">${nextG?`<h3 style="margin-top:18px">המשחק הבא</h3>${matchCard(nextG,t.id)}`:''}</div><h3 style="margin-top:18px">כל המשחקים של ${esc(t.name)} ששוחקו העונה (${played.length})</h3>${played.length?`<div class="mgrid">${played.map(g=>matchCard(g,t.id)).join('')}</div>`:'<p class="mute">אין משחקים שכבר שוחקו.</p>'}
   <h3 style="margin-top:18px">${active.length?'שאר השחקנים':'השחקנים'}</h3><div class="plist">${rest.map(({p})=>`<button class="btn prow" data-player="${esc(p.id)}"><span class="num">${esc(p.num??'?')}</span><span><b>${esc(pName(p))}</b><br><span class="mute">${esc(p.role?ROLES[p.role]:p.pos||'')}</span></span></button>`).join('')}</div>`;
 }
 function matchCard(g,focus){
@@ -472,8 +496,8 @@ function vLog(){
       const tid=S.logT,gs=S.L.games.filter(g=>g.home===tid||g.away===tid);let ni=gs.findIndex(g=>g.date>=todayStr());if(ni<0)ni=gs.length;
       const list=[...gs.slice(0,ni).reverse(),...(gs[ni]?[gs[ni]]:[])].sort((a,b)=>b.date.localeCompare(a.date));
       body=`<div class="sh"><span>✓</span>${logo(tid)} ${esc(team(tid).name)} <button class="btn" data-logt="" style="margin-inline-start:auto">החלף קבוצה</button></div>
-      <div class="sh on"><span>2</span>איזה משחק?</div>${list.map(g=>{const o=opp(g,tid),k=chartKey(g.id,tid),n=(S.charts[k]?.shots||[]).length,played=g.score&&g.score!=='0-0';
-        return `<div class="card gl-row"><div class="mute">${esc(fmtDate(g.date))}${played?'':' · עוד לא שוחק'}</div><div class="gl-vs">נגד ${logo(o)} <b>${esc(team(o).name)}</b> ${played?`<span class="score">${esc(g.score)}</span>`:''}</div><button class="btn pri" data-chart="${esc(g.id)}" data-tid="${tid}">${n?`להמשיך (${n})`:'לרשום'}</button></div>`}).join('')}`;
+      <div class="sh on"><span>2</span>איזה משחק?</div><div class="mgrid">${list.map(g=>{const o=opp(g,tid),k=chartKey(g.id,tid),n=(S.charts[k]?.shots||[]).length,played=g.score&&g.score!=='0-0';
+        return `<div class="card gl-row"><div class="mute">${esc(fmtDate(g.date))}${played?'':' · עוד לא שוחק'}</div><div class="gl-vs">נגד ${logo(o)} <b>${esc(team(o).name)}</b> ${played?`<span class="score">${esc(g.score)}</span>`:''}</div><button class="btn pri" data-chart="${esc(g.id)}" data-tid="${tid}">${n?`להמשיך (${n})`:'לרשום'}</button></div>`}).join('')}</div>`;
     }
     return `<h2>רישום משחק</h2>${open.length?`<div class="card" style="border:2px solid var(--acc)"><h3 style="margin:0 0 8px">להמשיך מאיפה שעצרת</h3>${open.slice(0,3).map(row).join('')}</div>`:''}${body}
      ${lst.some(([,c])=>c.done)?`<details class="card"><summary>משחקים שסיימתי לרשום</summary>${lst.filter(([,c])=>c.done).map(row).join('')}</details>`:''}`}
@@ -490,18 +514,19 @@ function vLog(){
   return `<div class="card hd lhd">${logo(c.team)}<div><b>${esc(team(c.team).name)}</b> <span class="mute">נגד ${esc(team(opp(g,c.team)).name)} · ${esc(fmtDate(g.date))}</span></div>
    <div class="kpis sm"><span><b>${shots.length}</b> זריקות</span><span class="plus">${shots.length-goals-outs} ${meGk?'הצלות':'החטאות'}</span>${outs?`<span>${outs} החוצה</span>`:''}<span class="minus">${goals} גולים</span></div>
    ${shots.length?'<button class="btn" id="undo">ביטול אחרון</button><button class="btn pri" id="finish">✓ סיום רישום</button>':''}<button class="btn" id="chgame">משחק אחר</button></div>
-  <div class="logwrap"><div>
+  <div class="logwrap"><div class="la">
    <div class="card" id="st1">${SH(1,'מי זרק?')}<div class="chips">${ps.map(p=>`<button class="chip pchip" data-pick="${esc(p.id)}" aria-pressed="${sel.pid===p.id}"><b>${esc(p.num??'?')}</b><small>${esc(pName(p))}</small></button>`).join('')}<button class="chip pchip" id="addp"><b>+</b><small>שחקן חסר</small></button></div>
    ${SH(2,'איזו זריקה?')}<div class="chips">${Object.entries(TYPES).map(([k,v])=>`<button class="chip ty" style="--c:${tc(k)}" data-type="${k}" aria-pressed="${sel.type===k}">${v}</button>`).join('')}</div>
    <div class="chips" style="margin-top:6px">${Object.entries(STYLES).map(([k,v])=>`<button class="chip sm" data-style="${k}" aria-pressed="${sel.style===k}">${v}</button>`).join('')}</div>
    ${c.mine?`<div class="chips" style="margin-top:10px"><span class="mute" style="align-self:center">בשער:</span><button class="chip sm" data-gk="me" aria-pressed="${S.gkMe!==false}">אני</button><button class="chip sm" data-gk="other" aria-pressed="${S.gkMe===false}">שוער אחר</button></div>`:`<label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mine" style="width:auto;min-height:0"> אני השוער במשחק הזה</label>`}</div>
-  </div><div>
+  </div><div class="lb">
    <div class="card">${SH(3,'מאיפה ולאן? לחץ במגרש ואז בשער')}<p class="step">${step}</p>${fieldSVG('lfield',{tap:true,lines:shotLines(prev,{faint:true}),marks})}
    ${pen?'':`<div class="amode"><button class="chip sm" id="amode" aria-pressed="${S.amode==='a'}">↪ מאיפה הגיע לזריקה (לא חובה)</button>${sel.a?`<button class="chip sm" id="abend" aria-pressed="${S.amode==='k'}">⤸ כופף את החץ</button>${sel.k?'<button class="chip sm" id="astraight">חץ רגיל</button>':''}<button class="chip sm" id="aclear">מחק חץ</button>`:''}</div>`}
    ${SH(4,'מה קרה?')}<div class="res" style="margin-top:4px"><button class="sv" data-res="+" ${ready&&!gOut?'':'disabled'}>${svW}</button><button class="gl" data-res="-" ${ready&&!gOut?'':'disabled'}>גול</button><button class="ou" data-res="o" ${ready?'':'disabled'}>החוצה</button></div>
-   <details style="margin-top:10px"${sel.note||sel.v||sel.vid?' open':''}><summary>הערה וסרטון לזריקה</summary>${mediaFields(sel,'s')}</details></div>
-  </div></div>
-  <div class="card"><h3>הזריקות במשחק לפי הסדר</h3>${shotTable(shots.map((s,i)=>({...s,i:i+1,key:S.chart})).reverse().slice(0,S.allRows?999:8),{del:true})}${shots.length>8&&!S.allRows?`<button class="btn" id="allrows" style="margin-top:8px">הצג את כל ${shots.length} הזריקות</button>`:''}</div>`;
+   <details style="margin-top:10px"${sel.note||sel.v||sel.vid?' open':''}><summary>הערה וסרטון לזריקה</summary>${mediaFields(sel,'s')}</details>
+   <p class="mute kbd" style="margin:10px 0 0">קיצורי מקלדת: <kbd>1</kbd>-<kbd>4</kbd> סוג זריקה · <kbd>S</kbd> ${svW} · <kbd>G</kbd> גול · <kbd>O</kbd> החוצה · <kbd>A</kbd> מאיפה הגיע · <kbd>Z</kbd> ביטול אחרון · <kbd>Esc</kbd> ניקוי</p></div>
+  </div>
+  <div class="card lc"><h3>הזריקות במשחק לפי הסדר</h3>${shotTable(shots.map((s,i)=>({...s,i:i+1,key:S.chart})).reverse().slice(0,S.allRows?999:8),{del:true})}${shots.length>8&&!S.allRows?`<button class="btn" id="allrows" style="margin-top:8px">הצג את כל ${shots.length} הזריקות</button>`:''}</div></div>`;
 }
 function vDone(c){
   const g=gameById(c.game),shots=(c.shots||[]).map((s,i)=>({...s,i:i+1,n:i+1,key:S.chart})),goals=shots.filter(s=>s.res==='-').length,outs=shots.filter(s=>s.res==='o').length,meGk=c.mine;
@@ -570,10 +595,10 @@ function vMe(){
    <div><div class="card"><h3>מסקנות</h3><ul class="ins lg">${worst.length?`<li>הכי קשה לך: <b>${esc(areaName(worst[0][0]))}</b> (${pct(worst[0][1].sv,worst[0][1].n)}%).</li><li>הכי טוב לך: <b>${esc(areaName(worst.at(-1)[0]))}</b> (${pct(worst.at(-1)[1].sv,worst.at(-1)[1].n)}%).</li>`:''}${(()=>{const e=Object.entries(gs).filter(([,v])=>v.n>=3).sort((a,b)=>pct(a[1].sv,a[1].n)-pct(b[1].sv,b[1].n));if(!e.length)return '';const[c,r]=e[0][0].split('_').map(Number);return `<li>המקום בשער שהכי סופגים בו: <b>${['גבוה','בגובה אמצע','נמוך'][r]} ${['לימין שלך','לאמצע','לשמאל שלך'][c]}</b> (${pct(e[0][1].sv,e[0][1].n)}% עצירה).</li>`})()}${bd.P?`<li>פנדלים: ${bd.P.sv} עצירות מתוך ${bd.P.n}.</li>`:''}</ul></div>
    <div class="card"><h3>לפי מרחק</h3>${tbl([...Object.entries(BANDS),['P','פנדל']].filter(([k])=>bd[k]).map(([k,l])=>row(l,bd[k])).join(''))}</div>
    <div class="card"><h3>לפי סוג זריקה</h3>${tbl(Object.entries(TYPES).filter(([k])=>ty[k]).map(([k,l])=>row(l,ty[k])).join(''))}</div></div></div>
-  <div class="card"><h3>לפי עמדה במגרש</h3>${tbl(Object.entries(zs).sort((a,b)=>b[1].n-a[1].n).map(([z,v])=>row(areaName(z),v)).join(''))}</div>
-  <div class="card"><h3>לפי משחק</h3><div class="scroll"><table><thead><tr><th>משחק</th><th>זריקות</th><th>עצירות</th><th>אחוז</th><th></th></tr></thead><tbody>${gRows.map(r=>`<tr><td>${esc(fmtDate(r.g.date))} נגד ${esc(team(opp(r.g,tid)).name)}</td><td>${r.n}</td><td>${r.sv}</td><td><b>${pct(r.sv,r.n)}%</b></td><td><button class="btn" data-chart="${esc(r.g.id)}" data-tid="${opp(r.g,tid)}" data-mine="1">פתח</button></td></tr>`).join('')}</tbody></table></div></div>`
+  <div class="grid2 eq"><div class="card"><h3>לפי עמדה במגרש</h3>${tbl(Object.entries(zs).sort((a,b)=>b[1].n-a[1].n).map(([z,v])=>row(areaName(z),v)).join(''))}</div>
+  <div class="card"><h3>לפי משחק</h3><div class="scroll"><table><thead><tr><th>משחק</th><th>זריקות</th><th>עצירות</th><th>אחוז</th><th></th></tr></thead><tbody>${gRows.map(r=>`<tr><td>${esc(fmtDate(r.g.date))} נגד ${esc(team(opp(r.g,tid)).name)}</td><td>${r.n}</td><td>${r.sv}</td><td><b>${pct(r.sv,r.n)}%</b></td><td><button class="btn" data-chart="${esc(r.g.id)}" data-tid="${opp(r.g,tid)}" data-mine="1">פתח</button></td></tr>`).join('')}</tbody></table></div></div></div>`
   :`<div class="card"><b>עוד אין זריקות עליך.</b><p class="mute" style="margin:4px 0 0">בחר משחק שלך למטה ורשום את הזריקות של היריבה. כל זריקה שבה אתה בשער נספרת כאן, וגם נכנסת לדוח ההכנה על השחקנים של היריבה.</p></div>`}
-  <h3>המשחקים של ${esc(team(tid).name)}</h3>${games[ni]?`<p class="mute" style="margin:0 0 6px">המשחק הבא</p>${myCard(games[ni],tid)}`:''}<p class="mute" style="margin:10px 0 6px">ששוחקו העונה (${ni})</p>${games.slice(0,ni).reverse().map(g=>myCard(g,tid)).join('')}
+  <h3>המשחקים של ${esc(team(tid).name)}</h3>${games[ni]?`<p class="mute" style="margin:0 0 6px">המשחק הבא</p>${myCard(games[ni],tid)}`:''}<p class="mute" style="margin:10px 0 6px">ששוחקו העונה (${ni})</p><div class="mgrid">${games.slice(0,ni).reverse().map(g=>myCard(g,tid)).join('')}</div>
 `;
 }
 function myCard(g,tid){const o=opp(g,tid),k=chartKey(g.id,o),n=(S.charts[k]?.shots||[]).length,played=g.score&&g.score!=='0-0';
@@ -745,8 +770,8 @@ app.onclick=e=>{
 app.onchange=e=>{const t=e.target;
   if(t.id==='gfc'){S.gf.comp=t.value;return route()}if(t.id==='gft'){S.gf.team=t.value;return route()}if(t.id==='gfw'){S.gf.when=t.value;return route()}
   if(t.id==='fg'){S.f.game=t.value;return route()}
-  if(t.id==='pht'){S.ph.team=+t.value||null;S.ph.game=null;S.ph.res=null;return route()}
-  if(t.id==='phg'){S.ph.game=t.value||null;S.ph.res=null;return route()}
+  if(t.id==='pht'){S.ph.team=+t.value||null;S.ph.game=null;S.ph.res=null;S.ph.imgs=[];return route()}
+  if(t.id==='phg'){S.ph.game=t.value||null;S.ph.res=null;S.ph.imgs=[];return route()}
   if(t.id==='phfile'&&t.files[0]){readSheet(t.files[0]);return}
   if(t.id==='myteam'){const v=+t.value||null;S.over.__me={...(S.over.__me||{}),team:v,ci:0};save('players','__me');applyTheme().then(route);return route()}
   if(t.id==='mine'){const c=S.charts[S.chart];c.mine=t.checked;S.gkMe=true;save('charts',S.chart);return route()}

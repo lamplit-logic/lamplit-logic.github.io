@@ -124,7 +124,7 @@ dialog form{padding:18px}
 .hd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hd>div{flex:1 1 200px}
 .toast{position:fixed;bottom:14px;inset-inline:14px;z-index:9;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:600;text-align:center}
 @media(max-width:600px){table{font-size:13px}.big{font-size:26px}.score{font-size:17px;min-width:50px}.side{font-size:14px}.logo.big{width:60px;height:60px}}
-svg.field{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;border-radius:10px}
+svg.field{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:10px}
 .scout{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .sc{text-align:start;cursor:pointer;margin:0;display:flex;flex-direction:column;gap:8px;color:inherit;font:inherit}
 .sc:hover{border-color:var(--acc)}
@@ -347,6 +347,24 @@ addEventListener('keydown',e=>{
   if(k==='KeyS')return click('[data-res="+"]');if(k==='KeyG')return click('[data-res="-"]');if(k==='KeyO')return click('[data-res="o"]');
   if(k==='KeyA')return click('#amode');if(k==='KeyZ')return click('#undo');
   if(k==='Escape'&&(S.sel.c||S.sel.g||S.sel.a)){e.preventDefault();S.sel.c=null;S.sel.g=null;S.sel.a=null;S.sel.k=null;S.amode=false;route()}});
+// press on the approach arrow and drag: it stretches like a rubber band (the curve passes the finger); drag its start dot to move it
+function arrowCtl(a,c,via){const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy)||1,k=Math.min(40,L*.25);return via?{mx:2*via.x-(a.x+c.x)/2,my:2*via.y-(a.y+c.y)/2}:{mx:(a.x+c.x)/2-dy/L*k,my:(a.y+c.y)/2+dx/L*k}}
+let adSup=0;const AD={x:null};
+function adCtx(svg){if(svg.id==='lfield'&&S.view==='log'&&S.sel)return{o:S.sel,c:S.sel.type==='pen'?null:S.sel.c,redraw:route};if(svg.id==='efield'&&S.edArrow)return{o:S.edArrow.o,c:S.edArrow.c(),redraw:S.edArrow.redraw};return null}
+addEventListener('pointerdown',e=>{const svg=e.target.closest?.('svg.tap');if(!svg||e.button>0)return;const x=adCtx(svg);if(!x||!x.o.a||!x.c)return;
+  const p=svgPt(svg,e),a=x.o.a,c=x.c;let what=null;
+  if(Math.hypot(p.x-a.x,p.y-a.y)<18)what='a';else{const{mx,my}=arrowCtl(a,c,x.o.k);for(let i=1;i<24;i++){const t=i/24,u=1-t;if(Math.hypot(p.x-(u*u*a.x+2*u*t*mx+t*t*c.x),p.y-(u*u*a.y+2*u*t*my+t*t*c.y))<16){what='k';break}}}
+  if(!what)return;clearTimeout(AD.tm);
+  Object.assign(AD,{x,what,id:svg.id,on:false,mouse:e.pointerType==='mouse',sx:e.clientX,sy:e.clientY,raf:0});
+  if(!AD.mouse)AD.tm=setTimeout(()=>{if(AD.x){AD.on=true;navigator.vibrate?.(15);svg.classList.add('dragging')}},280)});
+addEventListener('pointermove',e=>{if(!AD.x)return;const mv=Math.hypot(e.clientX-AD.sx,e.clientY-AD.sy);
+  if(!AD.on){if(AD.mouse&&mv>4)AD.on=true;else{if(mv>10){clearTimeout(AD.tm);AD.x=null}return}}
+  e.preventDefault();const svg=document.getElementById(AD.id);if(!svg)return;const q=svgPt(svg,e),pt={x:Math.round(Math.max(0,Math.min(400,q.x))),y:Math.round(Math.max(0,Math.min(270,q.y)))};
+  if(AD.what==='a')AD.x.o.a=pt;else AD.x.o.k=pt;if(!AD.raf)AD.raf=requestAnimationFrame(()=>{AD.raf=0;AD.x?.redraw()})});
+addEventListener('touchmove',e=>{if(AD.x&&AD.on)e.preventDefault()},{passive:false});
+const adEnd=()=>{clearTimeout(AD.tm);if(AD.x&&AD.on){adSup=Date.now();const x=AD.x;AD.x=null;x.redraw()}else AD.x=null};
+addEventListener('pointerup',adEnd);addEventListener('pointercancel',adEnd);
+addEventListener('contextmenu',e=>{if(AD.x||e.target.closest?.('svg.tap'))e.preventDefault()});
 const phReady=()=>S.view==='photo'&&S.ph?.team&&S.ph?.game&&!S.ph.busy&&getKey();
 addEventListener('dragover',e=>{if(!phReady())return;e.preventDefault();$('#phdrop')?.classList.add('over')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#phdrop')?.classList.remove('over')});
@@ -521,7 +539,7 @@ function vLog(){
    ${c.mine?`<div class="chips" style="margin-top:10px"><span class="mute" style="align-self:center">בשער:</span><button class="chip sm" data-gk="me" aria-pressed="${S.gkMe!==false}">אני</button><button class="chip sm" data-gk="other" aria-pressed="${S.gkMe===false}">שוער אחר</button></div>`:`<label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mine" style="width:auto;min-height:0"> אני השוער במשחק הזה</label>`}</div>
   </div><div class="lb">
    <div class="card">${SH(3,'מאיפה ולאן? לחץ במגרש ואז בשער')}<p class="step">${step}</p>${fieldSVG('lfield',{tap:true,lines:shotLines(prev,{faint:true}),marks})}
-   ${pen?'':`<div class="amode"><button class="chip sm" id="amode" aria-pressed="${S.amode==='a'}">↪ מאיפה הגיע לזריקה (לא חובה)</button>${sel.a?`<button class="chip sm" id="abend" aria-pressed="${S.amode==='k'}">⤸ כופף את החץ</button>${sel.k?'<button class="chip sm" id="astraight">חץ רגיל</button>':''}<button class="chip sm" id="aclear">מחק חץ</button>`:''}</div>`}
+   ${pen?'':`<div class="amode"><button class="chip sm" id="amode" aria-pressed="${S.amode==='a'}">↪ מאיפה הגיע לזריקה (לא חובה)</button>${sel.a?`${sel.k?'<button class="chip sm" id="astraight">חץ רגיל</button>':''}<button class="chip sm" id="aclear">מחק חץ</button><span class="mute" style="flex-basis:100%;font-size:13px">טיפ: לחיצה ארוכה על החץ וגרירה מותחת אותו כמו גומייה. גרירה של הנקודה בהתחלה מזיזה אותה.</span>`:''}</div>`}
    ${SH(4,'מה קרה?')}<div class="res" style="margin-top:4px"><button class="sv" data-res="+" ${ready&&!gOut?'':'disabled'}>${svW}</button><button class="gl" data-res="-" ${ready&&!gOut?'':'disabled'}>גול</button><button class="ou" data-res="o" ${ready?'':'disabled'}>החוצה</button></div>
    <details style="margin-top:10px"${sel.note||sel.v||sel.vid?' open':''}><summary>הערה וסרטון לזריקה</summary>${mediaFields(sel,'s')}</details>
    <p class="mute kbd" style="margin:10px 0 0">קיצורי מקלדת: <kbd>1</kbd>-<kbd>4</kbd> סוג זריקה · <kbd>S</kbd> ${svW} · <kbd>G</kbd> גול · <kbd>O</kbd> החוצה · <kbd>A</kbd> מאיפה הגיע · <kbd>Z</kbd> ביטול אחרון · <kbd>Esc</kbd> ניקוי</p></div>
@@ -695,7 +713,8 @@ function editShot(key,id){
     if(t.vid){s.vid=t.vid;s.vname=t.vname}
     save('charts',key);route();
   },f=>{draw(f);
-    f.onclick=e=>{if(e.target.id==='edel'){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ללחוץ שוב כדי למחוק';return}const d=$('#dlg');d.returnValue='';d.close();delShot(key,id);route();return}const pr=()=>{f.querySelector('#eam').setAttribute('aria-pressed',t.am==='a');f.querySelector('#ebend').setAttribute('aria-pressed',t.am==='k')};if(e.target.id==='eam'){t.am=t.am==='a'?false:'a';pr();return}if(e.target.id==='ebend'){if(!t.a){toast('קודם סמן מאיפה הגיע');return}t.am=t.am==='k'?false:'k';pr();return}if(e.target.id==='eac'){t.a=null;t.k=null;draw(f);return}const sv=e.target.closest('svg.tap');if(!sv)return;const r=readTap(sv,e);if(r.kind==='c'&&t.am==='k'){t.k=r.pt;t.am=false;pr()}else if(r.kind==='c'&&t.am){t.a=r.pt;t.k=null;t.am=false;pr()}else t[r.kind]=r.pt;draw(f)};
+    S.edArrow={o:t,c:()=>f.querySelector('#et').value==='pen'?null:t.c,redraw:()=>draw(f)};
+    f.onclick=e=>{if(Date.now()-adSup<450)return;if(e.target.id==='edel'){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ללחוץ שוב כדי למחוק';return}const d=$('#dlg');d.returnValue='';d.close();delShot(key,id);route();return}const pr=()=>{f.querySelector('#eam').setAttribute('aria-pressed',t.am==='a');f.querySelector('#ebend').setAttribute('aria-pressed',t.am==='k')};if(e.target.id==='eam'){t.am=t.am==='a'?false:'a';pr();return}if(e.target.id==='ebend'){if(!t.a){toast('קודם סמן מאיפה הגיע');return}t.am=t.am==='k'?false:'k';pr();return}if(e.target.id==='eac'){t.a=null;t.k=null;draw(f);return}const sv=e.target.closest('svg.tap');if(!sv)return;const r=readTap(sv,e);if(r.kind==='c'&&t.am==='k'){t.k=r.pt;t.am=false;pr()}else if(r.kind==='c'&&t.am){t.a=r.pt;t.k=null;t.am=false;pr()}else t[r.kind]=r.pt;draw(f)};
     f.querySelector('#et').onchange=()=>draw(f);
     const fi=f.querySelector('#efile');if(fi)fi.onchange=()=>fi.files[0]&&upload(fi.files[0],t,f.querySelector('#eupl'));
   });
@@ -724,6 +743,7 @@ async function upload(file,target,el){
 const app=$('#app');
 const tog=(a,k)=>a.includes(k)?a.filter(x=>x!==k):[...a,k];
 app.onclick=e=>{
+  if(Date.now()-adSup<450)return; // a drag of the arrow just ended: not a tap
   const t=e.target.closest('[data-area],[data-hl],button,a,svg.tap');if(!t)return;const d=t.dataset;
   if(d.hl!=null&&!e.target.closest('button[data-edit],button[data-del]')){S.hl=d.hl&&S.hl!==d.hl?d.hl:null;return route()}
   if(d.area&&!t.closest('.sc')){S.f.area=S.f.area===d.area?null:d.area;return route()}

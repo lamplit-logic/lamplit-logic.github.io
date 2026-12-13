@@ -384,13 +384,16 @@ For EVERY shot return one object. Coordinates, as seen in the drawing:
 Return only JSON: {"shots":[...]} in the order the shots appear.`}
 async function readSheet(file){const P=S.ph,key=getKey();P.busy=true;P.err='';route();
   try{const b64=await imgB64(file),model=await geminiModel(key);
-    const call=m=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:phPrompt(P.team)},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}})});
-    let r=await call(model);if(r.status===429||r.status===503)r=await call('gemini-flash-lite-latest'); // daily limit reached: try the light model
-    const j=await r.json();if(!r.ok)throw new Error(r.status===429?'נגמרה המכסה היומית החינמית. נסה שוב מחר.':(j?.error?.message||('HTTP '+r.status)));
-    const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const o=JSON.parse(txt.replace(/^```(json)?|```$/g,''));
+    const call=m=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:phPrompt(P.team)},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}})});
+    // streamed answer: data keeps flowing, so a phone or a mobile network does not drop a long wait
+    const once=async m=>{let r=await call(m);if(r.status===429||r.status===503)r=await call('gemini-flash-lite-latest');
+      const raw=await r.text();if(!r.ok){let j=null;try{j=JSON.parse(raw)}catch(_){}const er=Array.isArray(j)?j[0]?.error:j?.error;throw new Error(r.status===429?'נגמרה המכסה היומית החינמית. נסה שוב מחר.':(er?.message||('HTTP '+r.status)))}
+      let txt='';for(const ln of raw.split('\n')){if(!ln.startsWith('data:'))continue;try{const j=JSON.parse(ln.slice(5));txt+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(_){}}return txt};
+    let txt;try{txt=await once(model)}catch(e){if(!/Load failed|Failed to fetch|NetworkError|network/i.test(e.message))throw e;txt=await once(model)} // one automatic retry when the connection drops
+    const o=JSON.parse(txt.trim().replace(/^```(json)?|```$/g,''));
     const add=(o.shots||[]).map(x=>toShot(x,P.team)).filter(Boolean);if(!add.length)throw new Error('לא מצאתי זריקות בתמונה');
     P.res=[...(P.res||[]),...add]}
-  catch(e){const m=String(e.message||e);if(/API key not valid|API_KEY_INVALID|API key expired/i.test(m)){try{localStorage.removeItem(GK_KEY)}catch(_){}GMODEL=null;P.err='';P.busy=false;toast('המפתח שנשמר במכשיר לא תקין. פתח שוב את קישור ההפעלה או הדבק מפתח חדש.');return route()}P.err=m==='Failed to fetch'?'אין חיבור לאינטרנט':m.slice(0,200)}
+  catch(e){const m=String(e.message||e);if(/API key not valid|API_KEY_INVALID|API key expired/i.test(m)){try{localStorage.removeItem(GK_KEY)}catch(_){}GMODEL=null;P.err='';P.busy=false;toast('המפתח שנשמר במכשיר לא תקין. פתח שוב את קישור ההפעלה או הדבק מפתח חדש.');return route()}P.err=/Load failed|Failed to fetch|NetworkError/i.test(m)?'החיבור נפל באמצע הקריאה. השאר את המסך דלוק ואת האפליקציה פתוחה עד שזה מסתיים (עד שתי דקות), ונסה שוב.':m.slice(0,200)}
   P.busy=false;route()}
 function toShot(x,tid){const n=v=>typeof v==='number'&&isFinite(v)?v:null;
   const ro=roster(tid);let p=null;const num=parseInt(x.number);if(!isNaN(num))p=ro.find(q=>q.num===num);

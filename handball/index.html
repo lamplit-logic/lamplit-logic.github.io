@@ -353,7 +353,7 @@ function vPhoto(){
     gsel=`<label for="phg" style="margin-top:10px">איזה משחק?</label><select id="phg"><option value="">בחר משחק</option>${gs.map(g=>`<option value="${esc(g.id)}"${P.game===g.id?' selected':''}>${esc(fmtDate(g.date))} נגד ${esc(team(opp(g,P.team)).name)}${g.score&&g.score!=='0-0'?' ('+esc(g.score)+')':''}</option>`).join('')}</select>`}
   let out='';
   if(P.busy)out=`<div class="card"><p class="step">קורא את התמונה… זה יכול לקחת עד שתי דקות, אל תסגור את המסך</p></div>`;
-  else if(P.err)out=`<div class="card" style="border-color:var(--goal)"><b>לא הצלחתי:</b> ${esc(P.err)}</div>`;
+  else if(P.err)out=`<div class="card" style="border-color:var(--goal)"><b>לא הצלחתי:</b> ${esc(P.err)}<br><button class="btn" id="gkeydel" style="margin-top:8px">להחליף מפתח</button></div>`;
   else if(P.res){const sh=P.res.map((s,i)=>({...s,n:i+1,i:i+1,key:''}));
     out=`<div class="card"><div class="sh on"><span>3</span>זיהיתי ${sh.length} זריקות. בדוק ושמור</div>
      <div class="grid2"><div>${fieldSVG('phf',{lines:shotLines(sh,{num:true})})}${legend()}</div>
@@ -390,7 +390,7 @@ async function readSheet(file){const P=S.ph,key=getKey();P.busy=true;P.err='';ro
     const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const o=JSON.parse(txt.replace(/^```(json)?|```$/g,''));
     const add=(o.shots||[]).map(x=>toShot(x,P.team)).filter(Boolean);if(!add.length)throw new Error('לא מצאתי זריקות בתמונה');
     P.res=[...(P.res||[]),...add]}
-  catch(e){P.err=e.message==='Failed to fetch'?'אין חיבור לאינטרנט':String(e.message||e).slice(0,200)}
+  catch(e){const m=String(e.message||e);if(/API key not valid|API_KEY_INVALID|API key expired/i.test(m)){try{localStorage.removeItem(GK_KEY)}catch(_){}GMODEL=null;P.err='';P.busy=false;toast('המפתח שנשמר במכשיר לא תקין. פתח שוב את קישור ההפעלה או הדבק מפתח חדש.');return route()}P.err=m==='Failed to fetch'?'אין חיבור לאינטרנט':m.slice(0,200)}
   P.busy=false;route()}
 function toShot(x,tid){const n=v=>typeof v==='number'&&isFinite(v)?v:null;
   const ro=roster(tid);let p=null;const num=parseInt(x.number);if(!isNaN(num))p=ro.find(q=>q.num===num);
@@ -732,7 +732,7 @@ app.onclick=e=>{
   if(t.id==='help2')return intro();
   if(t.id==='xfer')return xferDialog();
   if(t.id==='gkeysave'){const v=$('#gkey').value.trim();if(v.length<20){toast('המפתח לא נראה תקין');return}try{localStorage.setItem(GK_KEY,v)}catch(e){}GMODEL=null;toast('המפתח נשמר');return route()}
-  if(t.id==='gkeydel'){try{localStorage.removeItem(GK_KEY)}catch(e){}GMODEL=null;return route()}
+  if(t.id==='gkeydel'){try{localStorage.removeItem(GK_KEY)}catch(e){}GMODEL=null;if(S.ph)S.ph.err='';return route()}
   if(d.phdel!=null){S.ph.res.splice(+d.phdel,1);if(!S.ph.res.length)S.ph.res=null;return route()}
   if(t.id==='phsave'){const P=S.ph,k=chartKey(P.game,P.team);const c=S.charts[k]??={game:P.game,team:P.team,shots:[]};c.shots.push(...P.res);c.done=true;save('charts',k);toast(`נשמרו ${P.res.length} זריקות`);
     S.ph={team:P.team,game:null,busy:false,res:null,err:''};S.chart=k;S.pick=false;location.hash='log';return}

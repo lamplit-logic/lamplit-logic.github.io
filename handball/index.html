@@ -170,7 +170,7 @@ const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 const fmtDate=s=>{const[y,m,d]=String(s).split('-');return d+'/'+m+'/'+(y||'').slice(2)};
 const tc=t=>`var(--${TYPES[t]?t:'jump'})`;
 const NEWSEL=()=>({pid:null,type:'jump',style:'reg',c:null,g:null,a:null,k:null,note:'',v:'',vid:null,vname:'',to:0,blk:0,tech:null,why:null});
-const NEWF=()=>({types:[],styles:[],bands:[],area:null,games:[]});
+const NEWF=()=>({types:[],styles:[],bands:[],areas:[],games:[]});
 const S={L:null,T:{},P:{},over:{},charts:{},db:null,assets:null,local:false,view:'home',team:null,logT:null,pick:false,pid:null,chart:null,
   sel:NEWSEL(),f:NEWF(),gf:{comp:'all',team:'all',when:'next'}};
 
@@ -209,7 +209,7 @@ function fieldSVG(id,o={}){
   // clip-path (not mask): a mask hides paint but still catches taps, so the 9m zone swallowed the 6-9m one
   const m=(n,d)=>`<clipPath id="${id}${n}"><path clip-rule="evenodd" d="${d}"/></clipPath>`;
   const zones=o.areas?ZONES.map(z=>{const w=z.length===2&&z[1]==='W'?z:z[0],b=w===z?'':z.slice(1);
-    return `<polygon class="ar${o.area===z?' on':''}" data-area="${z}" points="${(b==='69'?WEDGE6:WEDGE)[w]}"${b?` clip-path="url(#${id}${b==='69'?'m69':'m9'})"`:''}><title>${areaName(z)}</title></polygon>`}).join(''):'';
+    return `<polygon class="ar${(o.sel||[]).includes(z)?' on':''}" data-area="${z}" points="${(b==='69'?WEDGE6:WEDGE)[w]}"${b?` clip-path="url(#${id}${b==='69'?'m69':'m9'})"`:''}><title>${areaName(z)}</title></polygon>`}).join(''):'';
   return `<svg class="field${o.tap?' tap':''}" id="${id}" viewBox="-12 -232 424 514" role="img" aria-label="שער ומגרש">
   <defs>${m('m69',arcPath(172))}${m('m9','M-20,-20H420V300H-20Z '+arcPath(172))}${m('o6','M-20,-20H420V300H-20Z '+arcPath(120))}<clipPath id="${id}cl"><rect x="0" y="0" width="400" height="270"/></clipPath>
   <pattern id="${id}st" width="32" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#e0301e"/><rect x="16" width="16" height="12" fill="#fff"/></pattern>
@@ -616,15 +616,15 @@ function vPlayer(){
   const isTeam=S.pid.startsWith('*'),p=isTeam?null:player(S.pid),tid=isTeam?+S.pid.slice(1):p?.team;
   const all=(isTeam?allShots().filter(s=>s.team===tid):allShots().filter(s=>s.pid===S.pid)).map((s,i)=>({...s,n:i+1}));
   const f=S.f,games=[...new Set(all.map(s=>s.game))];
-  const sh=all.filter(s=>(!f.types.length||f.types.includes(s.type))&&(!f.styles.length||f.styles.includes(s.style||'reg'))&&(!f.bands.length||f.bands.includes(bandOfShot(s)))&&(!f.games.length||f.games.includes(s.game))&&(!f.area||areaOf(s)===f.area));
+  const sh=all.filter(s=>(!f.types.length||f.types.includes(s.type))&&(!f.styles.length||f.styles.includes(s.style||'reg'))&&(!f.bands.length||f.bands.includes(bandOfShot(s)))&&(!f.games.length||f.games.includes(s.game))&&(!f.areas.length||f.areas.includes(areaOf(s))));
   const head=isTeam?`<div class="card hd">${logo(tid,'logo big')}<div><h2>${esc(team(tid).name)}: כל הקבוצה</h2><span class="mute">${statLine(all)}</span></div></div>`
    :`<div class="card hd">${logo(tid,'logo big')}<span class="num" style="min-width:56px;height:56px;font-size:24px">${esc(p.num??'?')}</span><div><h2>${esc(p.name)}${p.nick?` <span class="mute">(${esc(p.nick)})</span>`:''}</h2>${headline(all)}<span class="mute">${esc(team(tid).name)} · ${esc(p.role?ROLES[p.role]:p.pos||'')}${p.hand?' · '+(p.hand==='L'?'שמאלי':'ימני'):''}</span>${p.notes?`<div>${esc(p.notes)}</div>`:''}</div><button class="btn" id="editp">עריכת פרטים</button></div>`;
   const cnt=(fn,k)=>all.filter(s=>fn(s)===k).length;
-  const fil=f.types.length||f.styles.length||f.bands.length||f.area||f.games.length;
+  const fil=f.types.length||f.styles.length||f.bands.length||f.areas.length||f.games.length;
   return `<button class="btn" id="back">→ ${esc(team(tid).name)}</button><div style="height:10px"></div>${head}
-  ${all.length?`<div class="grid2"><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.area?` <span class="pill" style="--c:var(--blue)">${esc(areaName(f.area))}</span>`:''}</h3>
-     <div class="chips" style="margin-bottom:10px"><button class="chip sm" data-fa="" aria-pressed="${!f.area}">כל העמדות</button>${Object.entries(AREAS).map(([k,v])=>{const n=cnt(areaOf,k);return `<button class="chip sm" data-fa="${k}" aria-pressed="${f.area===k}">${v} ${n}</button>`}).join('')}</div>
-     ${fieldSVG('pfield',{areas:true,area:f.area,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזור במגרש כדי לסנן לפי מקום.</p></div>
+  ${all.length?`<div class="grid2"><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
+     <div class="chips" style="margin-bottom:10px"><button class="chip sm" data-fa="" aria-pressed="${!f.areas.length}">כל העמדות</button>${Object.entries(AREAS).map(([k,v])=>{const n=cnt(areaOf,k);return `<button class="chip sm" data-fa="${k}" aria-pressed="${f.areas.includes(k)}">${v} ${n}</button>`}).join('')}</div>
+     ${fieldSVG('pfield',{areas:true,sel:f.areas,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזורים במגרש (אפשר כמה) כדי לסנן לפי מקום.</p></div>
    <div>${myConc()}<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>
    <div class="card"><h3>סינון</h3>
     <div class="chips">${Object.entries(TYPES).map(([k,v])=>{const n=cnt(s=>s.type,k);return `<button class="chip ty" style="--c:${tc(k)}" data-ft="${k}" aria-pressed="${f.types.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
@@ -825,7 +825,7 @@ app.onclick=e=>{
   if(Date.now()-adSup<450)return; // a drag of the arrow just ended: not a tap
   const t=e.target.closest('[data-area],[data-hl],button,a,svg.tap');if(!t)return;const d=t.dataset;
   if(d.hl!=null&&!e.target.closest('button[data-edit],button[data-del]')){S.hl=d.hl&&S.hl!==d.hl?d.hl:null;return route()}
-  if(d.area&&!t.closest('.sc')){S.f.area=S.f.area===d.area?null:d.area;return route()}
+  if(d.area&&!t.closest('.sc')){S.f.areas=tog(S.f.areas,d.area);S.hl=null;return route()}
   if(d.player){S.pid=d.player;S.view='player';S.f=NEWF();S.hl=null;route();scrollTo(0,0);return}
   if(t.id==='back'){S.pid=null;S.view='team';route();scrollTo(0,0);return}
   if(t.id==='editp')return editPlayer(player(S.pid));
@@ -855,7 +855,7 @@ app.onclick=e=>{
   if(d.share)return shareGame(d.share);
   if(t.id==='reopen'){const c=S.charts[S.chart];delete c.done;save('charts',S.chart);return route()}
   if(d.edit){const i=d.edit.lastIndexOf('|');return editShot(d.edit.slice(0,i),d.edit.slice(i+1))}
-  if(d.fa!=null){S.f.area=d.fa||null;S.f.bands=[];S.hl=null;return route()}
+  if(d.fa!=null){S.f.areas=d.fa?tog(S.f.areas,d.fa):[];S.f.bands=[];S.hl=null;return route()}
   if(d.ft){S.f.types=tog(S.f.types,d.ft);return route()}
   if(d.fs){S.f.styles=tog(S.f.styles,d.fs);return route()}
   if(d.fb){S.f.bands=tog(S.f.bands,d.fb);return route()}

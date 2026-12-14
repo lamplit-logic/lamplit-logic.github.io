@@ -765,8 +765,9 @@ function editShot(key,id){
 const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return 'GK1.'+btoa(b)};
 function dec(c){c=c.trim().replace(/\s+/g,'');if(!c.startsWith('GK1.'))throw 0;const b=atob(c.slice(4));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0))))}
 function importData(o){let n=0,first=null;
-  for(const[k,c] of Object.entries(o.charts||{})){if(!c||!gameById(c.game)||!Array.isArray(c.shots))continue;const cur=S.charts[k]??={game:c.game,team:c.team,shots:[]};const ids=new Set(cur.shots.map(s=>s.id));
-    for(const s of c.shots){if(!s||!TYPES[s.type]||!['+','-','o'].includes(s.res))continue;const x={...s,id:s.id||uid()};if(ids.has(x.id))continue;cur.shots.push(x);n++}
+  for(const[k,c] of Object.entries(o.charts||{})){if(!c||!gameById(c.game)||!Array.isArray(c.shots))continue;const cur=S.charts[k]??={game:c.game,team:c.team,shots:[]};if(c.replace&&c.shots.length)cur.shots=[]; // a code made to replace this game's shots
+    const ids=new Set(cur.shots.map(s=>s.id));
+    for(const s of c.shots){if(!s||!TYPES[s.type]||!['+','-','o'].includes(s.res))continue;const x={...s,id:s.id||uid()};if(ids.has(x.id)){const i=cur.shots.findIndex(q=>q.id===x.id);cur.shots[i]={...cur.shots[i],...x};n++;continue}cur.shots.push(x);n++}
     if(c.mine)cur.mine=true;if(c.done)cur.done=true;save('charts',k);first??=k}
   for(const[k,v] of Object.entries(o.over||{})){if(!S.over[k]&&v&&typeof v==='object'){S.over[k]=v;if(v.custom)S.P[k]={...v,id:k};save('players',k)}}
   return{n,first}}
@@ -774,7 +775,7 @@ function xferDialog(){
   const code=enc({charts:S.charts,over:S.over});
   dialog(`<h2>גיבוי וייבוא</h2><label for="imp">קיבלת קוד רישום (מתחיל ב-GK1.)? הדבק אותו כאן:</label><textarea id="imp" rows="4" placeholder="GK1...."></textarea><p class="mute" id="impmsg"></p>
   <details style="margin-top:10px"><summary>גיבוי: הקוד של כל הנתונים שלך</summary><p class="mute">שמור אותו (למשל בהודעה לעצמך). הדבקה שלו כאן בטלפון אחר מעבירה את כל הרישומים.</p><textarea id="exp" rows="3" readonly>${esc(code)}</textarea><button type="button" class="btn" id="cpy" style="margin-top:6px">העתקה</button></details>`,
-  f=>{const v=f.querySelector('#imp').value;if(!v.trim())return;let o;try{o=dec(v)}catch(e){toast('הקוד לא תקין');return}const r=importData(o);toast(r.n?`נוספו ${r.n} זריקות`:'לא נמצאו זריקות חדשות');if(r.first){S.chart=r.first;S.view='log';location.hash='log';route()}},
+  f=>{const v=f.querySelector('#imp').value;if(!v.trim())return;let o;try{o=dec(v)}catch(e){toast('הקוד לא תקין');return}const r=importData(o);toast(r.n?`נוספו או עודכנו ${r.n} זריקות`:'לא נמצאו זריקות חדשות');if(r.first){S.chart=r.first;S.view='log';location.hash='log';route()}},
   f=>{f.querySelector('#cpy').onclick=()=>{const t=f.querySelector('#exp');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('הועתק'),()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}}})}
 function delShot(key,id){const c=S.charts[key];if(!c)return;c.shots=(c.shots||[]).filter(s=>s.id!==id);save('charts',key);toast('הזריקה נמחקה')}
 async function upload(file,target,el){

@@ -187,7 +187,7 @@ function arrowSVG(a,c,col,w=2.6,via=null){if(!a||!c)return '';const dx=c.x-a.x,d
 const xMark=(x,y,col,r=7)=>`<path d="M${x-r},${y-r}L${x+r},${y+r}M${x+r},${y-r}L${x-r},${y+r}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
 function distOf(c){const ax=Math.abs(c.x-200);return ax<=30?c.y:Math.hypot(ax-30,c.y)}
 function bandOf(c){const d=distOf(c);return d<=172?'69':'9'}
-function sideOf(c){const ax=Math.abs(c.x-200),th=Math.atan2(ax,Math.max(c.y,0.01))*180/Math.PI;return th>62?(c.x<200?'LW':'RW'):th<22?'C':(c.x<200?'L':'R')}
+function sideOf(c){const ax=Math.abs(c.x-200),th=Math.atan2(ax,Math.max(c.y,0.01))*180/Math.PI;return th>62?(c.x<200?'LW':'RW'):th<(bandOf(c)==='69'?42:22)?'C':(c.x<200?'L':'R')}
 function areaOf(s){if(s.type==='pen')return 'P';if(!s.c)return '';const sd=sideOf(s.c);return sd.length===2?sd:sd+bandOf(s.c)}
 function bandOfShot(s){return s.type==='pen'?'P':s.c?bandOf(s.c):''}
 const AREAS={LW:'פינה שמאל',L69:'בין 1 ל-2 שמאל',L9:'מקשר שמאל',C69:'6 מטר',C9:'אמצע',R9:'מקשר ימין',R69:'בין 1 ל-2 ימין',RW:'פינה ימין'};
@@ -196,13 +196,14 @@ function arcPath(r){const sx=170-r,s=sx>=0?[sx,0]:[0,+Math.sqrt(r*r-170*170).toF
   return `M${s[0]},${s[1]} A${r},${r} 0 0 0 170,${r} L230,${r} A${r},${r} 0 0 0 ${e[0]},${e[1]} L${e[0]},0 L${s[0]},0 Z`}
 const ray=(deg,sg)=>{const r=800,a=deg*Math.PI/180;return `${(200+sg*Math.sin(a)*r).toFixed(1)},${(Math.cos(a)*r).toFixed(1)}`};
 const WEDGE={LW:`200,0 ${ray(62,-1)} -600,0`,L:`200,0 ${ray(22,-1)} ${ray(62,-1)}`,C:`200,0 ${ray(22,-1)} ${ray(22,1)}`,R:`200,0 ${ray(22,1)} ${ray(62,1)}`,RW:`200,0 ${ray(62,1)} 1000,0`};
+const WEDGE6={L:`200,0 ${ray(42,-1)} ${ray(62,-1)}`,C:`200,0 ${ray(42,-1)} ${ray(42,1)}`,R:`200,0 ${ray(42,1)} ${ray(62,1)}`}; // the 6m centre zone is wider than the 9m one
 const ZONES=['LW','RW',...['L','C','R'].flatMap(s=>['69','9'].map(b=>s+b))];
 
 function fieldSVG(id,o={}){
   // clip-path (not mask): a mask hides paint but still catches taps, so the 9m zone swallowed the 6-9m one
   const m=(n,d)=>`<clipPath id="${id}${n}"><path clip-rule="evenodd" d="${d}"/></clipPath>`;
   const zones=o.areas?ZONES.map(z=>{const w=z.length===2&&z[1]==='W'?z:z[0],b=w===z?'':z.slice(1);
-    return `<polygon class="ar${o.area===z?' on':''}" data-area="${z}" points="${WEDGE[w]}"${b?` clip-path="url(#${id}${b==='69'?'m69':'m9'})"`:''}><title>${areaName(z)}</title></polygon>`}).join(''):'';
+    return `<polygon class="ar${o.area===z?' on':''}" data-area="${z}" points="${(b==='69'?WEDGE6:WEDGE)[w]}"${b?` clip-path="url(#${id}${b==='69'?'m69':'m9'})"`:''}><title>${areaName(z)}</title></polygon>`}).join(''):'';
   return `<svg class="field${o.tap?' tap':''}" id="${id}" viewBox="-12 -232 424 514" role="img" aria-label="שער ומגרש">
   <defs>${m('m69',arcPath(172))}${m('m9','M-20,-20H420V300H-20Z '+arcPath(172))}${m('o6','M-20,-20H420V300H-20Z '+arcPath(120))}<clipPath id="${id}cl"><rect x="0" y="0" width="400" height="270"/></clipPath>
   <pattern id="${id}st" width="32" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#e0301e"/><rect x="16" width="16" height="12" fill="#fff"/></pattern>
@@ -217,7 +218,7 @@ function fieldSVG(id,o={}){
   <text x="200" y="-218" font-size="12" text-anchor="middle" fill="var(--mute)">השער מצד הזורק</text><text x="30" y="-120" font-size="11" text-anchor="middle" fill="var(--mute)">החוצה</text><text x="370" y="-120" font-size="11" text-anchor="middle" fill="var(--mute)">החוצה</text>
   <rect x="0" y="0" width="400" height="270" fill="var(--floor)"/>
   <path d="${arcPath(120)}" fill="var(--area)"/>
-  <g clip-path="url(#${id}cl)">${zones}${o.areas?`<g clip-path="url(#${id}o6)" pointer-events="none"><path d="${[[62,-1],[22,-1],[22,1],[62,1]].map(([d,sg])=>'M200,0L'+ray(d,sg)).join('')}" fill="none" stroke="#7a5a2a" stroke-width="2" opacity=".7"/></g>`:''}</g>
+  <g clip-path="url(#${id}cl)">${zones}${o.areas?`<g clip-path="url(#${id}o6)" pointer-events="none" fill="none" stroke="#7a5a2a" stroke-width="2" opacity=".7"><path d="${[[62,-1],[62,1]].map(([d,sg])=>'M200,0L'+ray(d,sg)).join('')}"/><g clip-path="url(#${id}m69)"><path d="${[[42,-1],[42,1]].map(([d,sg])=>'M200,0L'+ray(d,sg)).join('')}"/></g><g clip-path="url(#${id}m9)"><path d="${[[22,-1],[22,1]].map(([d,sg])=>'M200,0L'+ray(d,sg)).join('')}"/></g></g>`:''}</g>
   <path d="${arcPath(180).replace(/ L[^A]*Z$/,'')}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 11"/>
   <path d="${arcPath(120).replace(/ L[^A]*Z$/,'')}" fill="none" stroke="#fff" stroke-width="5"/>
   <line x1="185" y1="140" x2="215" y2="140" stroke="#fff" stroke-width="6"/>
@@ -228,7 +229,7 @@ function fieldSVG(id,o={}){
   <text x="200" y="104" font-size="13" fill="#fff" text-anchor="middle" font-weight="800">6</text>
   ${o.zs?zoneStatsSVG(o.zs):''}${o.gs?goalStatsSVG(o.gs):''}${o.lines||''}${o.marks||''}</svg>`;
 }
-const ZC={LW:[28,55],RW:[372,55],L6:[92,112],L69:[52,168],L9:[60,232],C6:[200,92],C69:[200,160],C9:[200,232],R6:[308,112],R69:[348,168],R9:[340,232],P:[200,140]};
+const ZC={LW:[28,55],RW:[372,55],L6:[92,112],L69:[78,112],L9:[60,232],C6:[200,92],C69:[200,150],C9:[200,232],R6:[308,112],R69:[322,112],R9:[340,232],P:[200,140]};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const svCol=p=>`hsl(${Math.round(p*1.2)} 70% 42%)`;
 function zoneStatsSVG(zs){return Object.entries(zs).filter(([z])=>z!=='P'&&ZC[z]).map(([z,v])=>{const[x,y]=ZC[z],p=pct(v.sv,v.n);return `<g><rect x="${x-34}" y="${y-17}" width="68" height="34" rx="9" fill="${svCol(p)}" opacity=".92"/><text x="${x}" y="${y-2}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">${p}%</text><text x="${x}" y="${y+12}" font-size="10.5" fill="#fff" text-anchor="middle">${v.sv}/${v.n}</text><title>${areaName(z)}: ${v.sv} עצירות מתוך ${v.n}</title></g>`}).join('')}

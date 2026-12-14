@@ -184,6 +184,12 @@ const isOutG=g=>g&&(g.x<0||g.x>300||g.y<0);
 const onT=s=>s.res!=='o';
 function arrowSVG(a,c,col,w=2.6,via=null){if(!a||!c)return '';const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy);if(L<8)return '';const k=Math.min(40,L*.25);let mx=(a.x+c.x)/2-dy/L*k,my=(a.y+c.y)/2+dx/L*k;if(via){mx=2*via.x-(a.x+c.x)/2;my=2*via.y-(a.y+c.y)/2;if(Math.hypot(c.x-mx,c.y-my)<2){mx=(a.x+c.x)/2;my=(a.y+c.y)/2}}const ex=c.x-(c.x-mx)/Math.hypot(c.x-mx,c.y-my)*9,ey=c.y-(c.y-my)/Math.hypot(c.x-mx,c.y-my)*9;const ux=(c.x-mx)/Math.hypot(c.x-mx,c.y-my),uy=(c.y-my)/Math.hypot(c.x-mx,c.y-my),h=11;const bx=ex-ux*h,by=ey-uy*h;
   return `<path d="M${a.x},${a.y} Q${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="7 5" opacity=".85"/><polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(bx-uy*6).toFixed(1)},${(by+ux*6).toFixed(1)} ${(bx+uy*6).toFixed(1)},${(by-ux*6).toFixed(1)}" fill="${col}" opacity=".9"/>`}
+// the shot's path from the shooter to the goal shows its style: lob = arc, spin = S-curve, bounce = breaks at a bounce point
+function trail(c,g,st,attr){const dx=g.x-c.x,dy=g.y-c.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,P=(t,o)=>[(c.x+dx*t+nx*o).toFixed(1),(c.y+dy*t+ny*o).toFixed(1)].join(',');
+  if(st==='lob'){const k=Math.min(34,L*.14);return `<path d="M${c.x},${c.y} Q${P(.5,k*2)} ${g.x},${g.y}" fill="none" ${attr}/>`}
+  if(st==='spin'){const k=Math.min(12,L*.06);return `<path d="M${c.x},${c.y} C${P(.3,k*2)} ${P(.6,-k*2)} ${P(.82,0)} S${P(.95,k*.9)} ${g.x},${g.y}" fill="none" ${attr}/>`}
+  if(st==='bounce'){const k=Math.min(26,L*.12),b=P(.72,k).split(',').map(Number);return `<path d="M${c.x},${c.y} L${b[0]},${b[1]} L${g.x},${g.y}" fill="none" stroke-linejoin="round" ${attr}/><path d="M${(b[0]-9).toFixed(1)},${(b[1]+5).toFixed(1)} q4.5,6 9,0 q4.5,6 9,0" fill="none" ${attr.replace(/stroke-dasharray="[^"]*"/,'')} stroke-width="2"/>`}
+  return `<line x1="${c.x}" y1="${c.y}" x2="${g.x}" y2="${g.y}" ${attr}/>`}
 const xMark=(x,y,col,r=7)=>`<path d="M${x-r},${y-r}L${x+r},${y+r}M${x+r},${y-r}L${x-r},${y+r}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
 function distOf(c){const ax=Math.abs(c.x-200);return ax<=30?c.y:Math.hypot(ax-30,c.y)}
 function bandOf(c){const d=distOf(c);return d<=172?'69':'9'}
@@ -236,7 +242,7 @@ function zoneStatsSVG(zs){return Object.entries(zs).filter(([z])=>z!=='P'&&ZC[z]
 function goalStatsSVG(gs){return Object.entries(gs).map(([k,v])=>{const[c,r]=k.split('_').map(Number),x=GX+c*80+40,y=GY+r*53.33+27,p=pct(v.sv,v.n);return `<g><rect x="${x-36}" y="${y-21}" width="72" height="42" rx="8" fill="${svCol(p)}" opacity=".9"/><text x="${x}" y="${y}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${p}%</text><text x="${x}" y="${y+15}" font-size="11" fill="#fff" text-anchor="middle">${v.sv}/${v.n}</text></g>`}).join('')}
 function shotLines(sh,o={}){
   return sh.map(s=>{const c=s.type==='pen'?PEN:s.c,g=s.g&&gDraw(s.g);if(!g)return '';const col=tc(s.type),goal=s.res==='-',out=s.res==='o',dim=o.hlId&&s.id!==o.hlId,on=o.hlId&&s.id===o.hlId,fa=o.faint?' opacity=".28"':dim?' opacity=".12"':'';
-    return `<g${fa}${o.hl?` data-hl="${esc(s.id)}" style="cursor:pointer"`:''}${on?' class="hlon"':''}>${c?`<line x1="${c.x}" y1="${c.y}" x2="${g.x}" y2="${g.y}" stroke="${col}" stroke-width="${o.faint?2:2.6}" opacity=".8"${out?' stroke-dasharray="3 5"':''}/><circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${col}"/>`:''}${c&&s.a?arrowSVG(s.a,c,col,o.faint?1.8:on?3.6:2.4,s.k):''}${c&&s.a&&o.num&&s.n&&!o.faint?`<circle cx="${s.a.x}" cy="${s.a.y}" r="8" fill="${col}"/><text x="${s.a.x}" y="${s.a.y+3.5}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#fff">${s.n}</text>`:''}
+    return `<g${fa}${o.hl?` data-hl="${esc(s.id)}" style="cursor:pointer"`:''}${on?' class="hlon"':''}>${c?`${trail(c,g,s.style,`stroke="${col}" stroke-width="${o.faint?2:2.6}" opacity=".8"${out?' stroke-dasharray="3 5"':''}`)}<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${col}"/>`:''}${c&&s.a?arrowSVG(s.a,c,col,o.faint?1.8:on?3.6:2.4,s.k):''}${c&&s.a&&o.num&&s.n&&!o.faint?`<circle cx="${s.a.x}" cy="${s.a.y}" r="8" fill="${col}"/><text x="${s.a.x}" y="${s.a.y+3.5}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#fff">${s.n}</text>`:''}
     ${out?xMark(g.x,g.y,col,o.num?9:7):`<circle cx="${g.x}" cy="${g.y}" r="${o.num?10:7}" fill="${goal?col:'var(--card)'}" stroke="${col}" stroke-width="3.5"/>`}${o.num&&s.n&&!out?`<text x="${g.x}" y="${g.y+4}" font-size="11" font-weight="800" text-anchor="middle" fill="${goal?'#fff':col}">${s.n}</text>`:''}${o.num&&s.n&&out?`<text x="${g.x}" y="${g.y-12}" font-size="11" font-weight="800" text-anchor="middle" fill="${col}">${s.n}</text>`:''}
     <title>${esc(TYPES[s.type])} · ${esc(areaName(areaOf(s)))} · ${goal?'גול':out?'מחוץ למסגרת':o.me?'הצלה':'החטאה'}</title></g>`}).join('');
 }
@@ -346,7 +352,7 @@ const opp=(g,tid)=>g.home===tid?g.away:g.home;
 function roster(tid){return Object.keys(S.P).map(player).filter(p=>p.team===tid).sort((a,b)=>(a.num??999)-(b.num??999))}
 function allShots(){const r=[];for(const[k,c] of Object.entries(S.charts)){const g=gameById(c.game);(c.shots||[]).forEach((s,i)=>r.push({...s,i:i+1,key:k,game:c.game,team:c.team,date:g?.date||'',opp:g?opp(g,c.team):null}))}return r.sort((a,b)=>(a.date+String(a.at)).localeCompare(b.date+String(b.at)))}
 function statLine(sh){const g=sh.filter(s=>s.res==='-').length;return sh.length?`${sh.length} זריקות · ${g} גולים · ${sh.length-g} החטאות`:'אין נתונים עדיין'}
-const legend=()=>`<div class="legend">${Object.entries(TYPES).map(([k,v])=>`<span><i class="sw" style="--c:${tc(k)}"></i>${v}</span>`).join('')}<span>עיגול מלא = גול</span><span><i class="sw o"></i>עיגול ריק = החטאה</span><span>✕ = מחוץ למסגרת</span><span>חץ מקווקו = מאיפה הגיע</span></div>`;
+const legend=()=>`<div class="legend">${Object.entries(TYPES).map(([k,v])=>`<span><i class="sw" style="--c:${tc(k)}"></i>${v}</span>`).join('')}<span>עיגול מלא = גול</span><span><i class="sw o"></i>עיגול ריק = החטאה</span><span>✕ = מחוץ למסגרת</span><span>חץ מקווקו = מאיפה הגיע</span><span>קו מעוגל = קשת · קו מתפתל = סיבוב · קו שבור = מוקפצת</span></div>`;
 
 /* ---------- routing ---------- */
 function route(){
@@ -547,7 +553,7 @@ function vLog(){
   const cur=!sel.pid?1:(!cc||!sel.g)?3:4,SH=(n,t)=>`<div class="sh${cur===n?' on':''}${n<cur?' ok':''}"><span>${n<cur?'✓':n}</span>${t}</div>`;
   const step=S.amode==='k'?'לחץ במגרש דרך איפה הוא רץ, כדי לכופף את החץ':S.amode?'לחץ במגרש מאיפה הוא התחיל לרוץ':!sel.pid?'בחר מי זרק':!cc?'לחץ במגרש מאיפה נזרק':!sel.g?'לחץ בשער לאן הלך (גם מחוץ למסגרת)':gOut?'מחוץ למסגרת':`גול, ${svW} או החוצה?`;
   const prev=sel.pid?shots.filter(s=>s.pid===sel.pid):[];
-  let marks='';if(cc&&sel.g){const gd=gDraw(sel.g);marks=`<line x1="${cc.x}" y1="${cc.y}" x2="${gd.x}" y2="${gd.y}" stroke="${tc(sel.type)}" stroke-width="4" stroke-dasharray="8 6"/>`}
+  let marks='';if(cc&&sel.g){const gd=gDraw(sel.g);marks=trail(cc,gd,sel.style,`stroke="${tc(sel.type)}" stroke-width="4" stroke-dasharray="8 6"`)}
   if(cc&&sel.a)marks+=arrowSVG(sel.a,cc,tc(sel.type),3.5,sel.k);if(sel.k)marks+=`<circle cx="${sel.k.x}" cy="${sel.k.y}" r="5" fill="none" stroke="${tc(sel.type)}" stroke-width="2"/>`;if(sel.a)marks+=`<circle cx="${sel.a.x}" cy="${sel.a.y}" r="6" fill="${tc(sel.type)}"/>`;
   if(cc)marks+=marker(cc.x,cc.y);if(sel.g){const gd=gDraw(sel.g);marks+=marker(gd.x,gd.y)}
   return `<div class="card hd lhd">${logo(c.team)}<div><b>${esc(team(c.team).name)}</b> <span class="mute">נגד ${esc(team(opp(g,c.team)).name)} · ${esc(fmtDate(g.date))}</span></div>
@@ -750,7 +756,7 @@ function addPlayer(tid){
 function editShot(key,id){
   const c=S.charts[key],s=c?.shots?.find(x=>x.id===id);if(!s)return;
   const t={c:s.c&&{...s.c},g:s.g&&{...s.g},a:s.a&&{...s.a},k:s.k&&{...s.k},vid:s.vid,vname:s.vname,am:false};
-  const draw=f=>{const ty=f.querySelector('#et').value,cc=ty==='pen'?PEN:t.c;let m='';if(cc&&t.g){const gd=gDraw(t.g);m=`<line x1="${cc.x}" y1="${cc.y}" x2="${gd.x}" y2="${gd.y}" stroke="${tc(ty)}" stroke-width="4"/>`}if(cc&&t.a&&ty!=='pen')m+=arrowSVG(t.a,cc,tc(ty),3.5,t.k);if(cc)m+=marker(cc.x,cc.y);if(t.g){const gd=gDraw(t.g);m+=marker(gd.x,gd.y)}$('#efw').innerHTML=fieldSVG('efield',{tap:true,marks:m})};
+  const draw=f=>{const ty=f.querySelector('#et').value,cc=ty==='pen'?PEN:t.c;let m='';if(cc&&t.g){const gd=gDraw(t.g);m=trail(cc,gd,f.querySelector('#es')?.value,`stroke="${tc(ty)}" stroke-width="4"`)}if(cc&&t.a&&ty!=='pen')m+=arrowSVG(t.a,cc,tc(ty),3.5,t.k);if(cc)m+=marker(cc.x,cc.y);if(t.g){const gd=gDraw(t.g);m+=marker(gd.x,gd.y)}$('#efw').innerHTML=fieldSVG('efield',{tap:true,marks:m})};
   dialog(`<h2>עריכת זריקה ${c.shots.indexOf(s)+1}</h2><div class="row"><div><label for="ep">שחקן</label><select id="ep">${roster(c.team).map(p=>`<option value="${esc(p.id)}"${p.id===s.pid?' selected':''}>${esc(p.num??'')} ${esc(pName(p))}</option>`).join('')}</select></div>
   <div><label for="et">סוג</label><select id="et">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${s.type===k?' selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="es">סגנון</label><select id="es">${Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${s.style===k?' selected':''}>${v}</option>`).join('')}</select></div>
@@ -766,7 +772,7 @@ function editShot(key,id){
   },f=>{draw(f);
     S.edArrow={o:t,c:()=>f.querySelector('#et').value==='pen'?null:t.c,redraw:()=>draw(f)};
     f.onclick=e=>{if(Date.now()-adSup<450)return;if(e.target.id==='edel'){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ללחוץ שוב כדי למחוק';return}const d=$('#dlg');d.returnValue='';d.close();delShot(key,id);route();return}const pr=()=>{f.querySelector('#eam').setAttribute('aria-pressed',t.am==='a');f.querySelector('#ebend').setAttribute('aria-pressed',t.am==='k')};if(e.target.id==='eam'){t.am=t.am==='a'?false:'a';pr();return}if(e.target.id==='ebend'){if(!t.a){toast('קודם סמן מאיפה הגיע');return}t.am=t.am==='k'?false:'k';pr();return}if(e.target.id==='eac'){t.a=null;t.k=null;draw(f);return}const sv=e.target.closest('svg.tap');if(!sv)return;const r=readTap(sv,e);if(r.kind==='c'&&t.am==='k'){t.k=r.pt;t.am=false;pr()}else if(r.kind==='c'&&t.am){t.a=r.pt;t.k=null;t.am=false;pr()}else t[r.kind]=r.pt;draw(f)};
-    f.querySelector('#et').onchange=()=>draw(f);
+    f.querySelector('#et').onchange=()=>draw(f);f.querySelector('#es').onchange=()=>draw(f);
     const fi=f.querySelector('#efile');if(fi)fi.onchange=()=>fi.files[0]&&upload(fi.files[0],t,f.querySelector('#eupl'));
   });
 }

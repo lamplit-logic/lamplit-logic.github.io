@@ -190,7 +190,8 @@ function bandOf(c){const d=distOf(c);return d<=172?'69':'9'}
 function sideOf(c){const ax=Math.abs(c.x-200),th=Math.atan2(ax,Math.max(c.y,0.01))*180/Math.PI;return th>62?(c.x<200?'LW':'RW'):th<22?'C':(c.x<200?'L':'R')}
 function areaOf(s){if(s.type==='pen')return 'P';if(!s.c)return '';const sd=sideOf(s.c);return sd.length===2?sd:sd+bandOf(s.c)}
 function bandOfShot(s){return s.type==='pen'?'P':s.c?bandOf(s.c):''}
-function areaName(a){if(!a)return '';if(a==='P')return 'פנדל';if(a==='LW')return 'כנף שמאל';if(a==='RW')return 'כנף ימין';return BANDS[a.slice(1)]+' · '+SIDES[a[0]]}
+const AREAS={LW:'פינה שמאל',L69:'בין 1 ל-2 שמאל',L9:'מקשר שמאל',C69:'6 מטר',C9:'אמצע',R9:'מקשר ימין',R69:'בין 1 ל-2 ימין',RW:'פינה ימין'};
+function areaName(a){if(!a)return '';if(a==='P')return 'פנדל';return AREAS[a]||''}
 function arcPath(r){const sx=170-r,s=sx>=0?[sx,0]:[0,+Math.sqrt(r*r-170*170).toFixed(1)],e=[400-s[0],s[1]];
   return `M${s[0]},${s[1]} A${r},${r} 0 0 0 170,${r} L230,${r} A${r},${r} 0 0 0 ${e[0]},${e[1]} L${e[0]},0 L${s[0]},0 Z`}
 const ray=(deg,sg)=>{const r=800,a=deg*Math.PI/180;return `${(200+sg*Math.sin(a)*r).toFixed(1)},${(Math.cos(a)*r).toFixed(1)}`};
@@ -198,11 +199,12 @@ const WEDGE={LW:`200,0 ${ray(62,-1)} -600,0`,L:`200,0 ${ray(22,-1)} ${ray(62,-1)
 const ZONES=['LW','RW',...['L','C','R'].flatMap(s=>['69','9'].map(b=>s+b))];
 
 function fieldSVG(id,o={}){
-  const m=(n,inner,outer)=>`<mask id="${id}${n}">${outer?`<path d="${arcPath(outer)}" fill="#fff"/>`:`<rect x="-20" y="-20" width="440" height="320" fill="#fff"/>`}${inner?`<path d="${arcPath(inner)}" fill="#000"/>`:''}</mask>`;
+  // clip-path (not mask): a mask hides paint but still catches taps, so the 9m zone swallowed the 6-9m one
+  const m=(n,d)=>`<clipPath id="${id}${n}"><path clip-rule="evenodd" d="${d}"/></clipPath>`;
   const zones=o.areas?ZONES.map(z=>{const w=z.length===2&&z[1]==='W'?z:z[0],b=w===z?'':z.slice(1);
-    return `<polygon class="ar${o.area===z?' on':''}" data-area="${z}" points="${WEDGE[w]}"${b?` mask="url(#${id}${b==='6'?'m6':b==='69'?'m69':'m9'})"`:''}><title>${areaName(z)}</title></polygon>`}).join(''):'';
+    return `<polygon class="ar${o.area===z?' on':''}" data-area="${z}" points="${WEDGE[w]}"${b?` clip-path="url(#${id}${b==='69'?'m69':'m9'})"`:''}><title>${areaName(z)}</title></polygon>`}).join(''):'';
   return `<svg class="field${o.tap?' tap':''}" id="${id}" viewBox="-12 -232 424 514" role="img" aria-label="שער ומגרש">
-  <defs>${m('m6',0,145)}${m('m69',0,172)}${m('m9',172,0)}<clipPath id="${id}cl"><rect x="0" y="0" width="400" height="270"/></clipPath>
+  <defs>${m('m69',arcPath(172))}${m('m9','M-20,-20H420V300H-20Z '+arcPath(172))}${m('o6','M-20,-20H420V300H-20Z '+arcPath(120))}<clipPath id="${id}cl"><rect x="0" y="0" width="400" height="270"/></clipPath>
   <pattern id="${id}st" width="32" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#e0301e"/><rect x="16" width="16" height="12" fill="#fff"/></pattern>
   <pattern id="${id}sv" width="12" height="32" patternUnits="userSpaceOnUse"><rect width="12" height="16" fill="#e0301e"/><rect y="16" width="12" height="16" fill="#fff"/></pattern>
   <pattern id="${id}net" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0,0 L14,14 M14,0 L0,14" stroke="light-dark(#c2cbda,#33405e)" stroke-width="1"/></pattern></defs>
@@ -215,7 +217,7 @@ function fieldSVG(id,o={}){
   <text x="200" y="-218" font-size="12" text-anchor="middle" fill="var(--mute)">השער מצד הזורק</text><text x="30" y="-120" font-size="11" text-anchor="middle" fill="var(--mute)">החוצה</text><text x="370" y="-120" font-size="11" text-anchor="middle" fill="var(--mute)">החוצה</text>
   <rect x="0" y="0" width="400" height="270" fill="var(--floor)"/>
   <path d="${arcPath(120)}" fill="var(--area)"/>
-  <g clip-path="url(#${id}cl)">${zones}</g>
+  <g clip-path="url(#${id}cl)">${zones}${o.areas?`<g clip-path="url(#${id}o6)" pointer-events="none"><path d="${[[62,-1],[22,-1],[22,1],[62,1]].map(([d,sg])=>'M200,0L'+ray(d,sg)).join('')}" fill="none" stroke="#7a5a2a" stroke-width="2" opacity=".7"/></g>`:''}</g>
   <path d="${arcPath(180).replace(/ L[^A]*Z$/,'')}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 11"/>
   <path d="${arcPath(120).replace(/ L[^A]*Z$/,'')}" fill="none" stroke="#fff" stroke-width="5"/>
   <line x1="185" y1="140" x2="215" y2="140" stroke="#fff" stroke-width="6"/>
@@ -613,6 +615,7 @@ function vPlayer(){
   const fil=f.types.length||f.styles.length||f.bands.length||f.area||f.game!=='all';
   return `<button class="btn" id="back">→ ${esc(team(tid).name)}</button><div style="height:10px"></div>${head}
   ${all.length?`<div class="grid2"><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.area?` <span class="pill" style="--c:var(--blue)">${esc(areaName(f.area))}</span>`:''}</h3>
+     <div class="chips" style="margin-bottom:10px"><button class="chip sm" data-fa="" aria-pressed="${!f.area}">כל העמדות</button>${Object.entries(AREAS).map(([k,v])=>{const n=cnt(areaOf,k);return `<button class="chip sm" data-fa="${k}" aria-pressed="${f.area===k}">${v} ${n}</button>`}).join('')}</div>
      ${fieldSVG('pfield',{areas:true,area:f.area,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזור במגרש כדי לסנן לפי מקום.</p></div>
    <div>${myConc()}<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>
    <div class="card"><h3>סינון</h3>
@@ -654,7 +657,7 @@ function vMe(){
     const hasCtx=Object.keys(sit).length>1||Object.keys(ex).length;
     return `<div class="grid2 eq"><div class="card"><h3>מה אני עשיתי</h3>${Object.keys(te).length?tbl(Object.entries(te).map(([k,v])=>row(k,v)).join('')):''}${wy?`<h4 style="margin:12px 0 6px">למה ספגתי</h4><ul class="ins">${Object.entries(wy.all).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li>${esc(k)}: <b>${v}</b> גולים (${pct(v,gl.filter(s=>s.why).length)}%)</li>`).join('')}</ul>`:''}${!Object.keys(te).length&&!wy?'<p class="mute">ברישום של משחק שלך, מתחת למגרש, אפשר לסמן איך ניסית לעצור, ובגול מה הפריע (זייפו אותך, היית מוסתר, יצאת מוקדם). כך תדע על מה לעבוד.</p>':''}</div></div>
     ${oth.length?`<div class="card"><h3>אני מול השוער השני</h3>${(()=>{const mine=by(bandOfShot);return `<div class="scroll"><table><thead><tr><th></th><th>אני</th><th>השוער השני</th></tr></thead><tbody><tr><td><b>הכול</b></td><td><b>${pct(sv,n)}%</b> <span class="mute">(${sv}/${n})</span></td><td><b>${pct(osv,oth.length)}%</b> <span class="mute">(${osv}/${oth.length})</span></td></tr>${[...Object.entries(BANDS),['P','פנדל']].filter(([k])=>mine[k]||ob[k]).map(([k,l])=>`<tr><td>${esc(l)}</td><td>${mine[k]?pct(mine[k].sv,mine[k].n)+'%':'–'}</td><td>${ob[k]?pct(ob[k].sv,ob[k].n)+'%':'–'}</td></tr>`).join('')}</tbody></table></div>`})()}</div>`:''}`})()}
-  <div class="grid2 eq"><div class="card"><h3>לפי עמדה במגרש</h3>${tbl(Object.entries(zs).sort((a,b)=>b[1].n-a[1].n).map(([z,v])=>row(areaName(z),v)).join(''))}</div>
+  <div class="grid2 eq"><div class="card"><h3>לפי עמדה במגרש</h3>${tbl([...Object.keys(AREAS),...(zs.P?['P']:[])].map(z=>zs[z]?row(areaName(z),zs[z]):`<tr class="mute"><td>${esc(areaName(z))}</td><td>0</td><td>0</td><td>–</td></tr>`).join(''))}</div>
   <div class="card"><h3>לפי משחק</h3><div class="scroll"><table><thead><tr><th>משחק</th><th>זריקות</th><th>עצירות</th><th>אחוז</th><th></th></tr></thead><tbody>${gRows.map(r=>`<tr><td>${esc(fmtDate(r.g.date))} נגד ${esc(team(opp(r.g,tid)).name)}</td><td>${r.n}</td><td>${r.sv}</td><td><b>${pct(r.sv,r.n)}%</b></td><td><button class="btn" data-chart="${esc(r.g.id)}" data-tid="${opp(r.g,tid)}" data-mine="1">פתח</button></td></tr>`).join('')}</tbody></table></div></div></div>`
   :`<div class="card"><b>עוד אין זריקות עליך.</b><p class="mute" style="margin:4px 0 0">בחר משחק שלך למטה ורשום את הזריקות של היריבה. כל זריקה שבה אתה בשער נספרת כאן, וגם נכנסת לדוח ההכנה על השחקנים של היריבה.</p></div>`}
   <h3>המשחקים של ${esc(team(tid).name)}</h3>${games[ni]?`<p class="mute" style="margin:0 0 6px">המשחק הבא</p>${myCard(games[ni],tid)}`:''}<p class="mute" style="margin:10px 0 6px">ששוחקו העונה (${ni})</p><div class="mgrid">${games.slice(0,ni).reverse().map(g=>myCard(g,tid)).join('')}</div>
@@ -818,6 +821,7 @@ app.onclick=e=>{
   if(t.id==='finish'){const c=S.charts[S.chart];c.done=true;save('charts',S.chart);S.sel=NEWSEL();S.amode=false;toast('המשחק נשמר. אפשר לערוך בכל זמן');scrollTo(0,0);return route()}
   if(t.id==='reopen'){const c=S.charts[S.chart];delete c.done;save('charts',S.chart);return route()}
   if(d.edit){const i=d.edit.lastIndexOf('|');return editShot(d.edit.slice(0,i),d.edit.slice(i+1))}
+  if(d.fa!=null){S.f.area=d.fa||null;S.f.bands=[];S.hl=null;return route()}
   if(d.ft){S.f.types=tog(S.f.types,d.ft);return route()}
   if(d.fs){S.f.styles=tog(S.f.styles,d.fs);return route()}
   if(d.fb){S.f.bands=tog(S.f.bands,d.fb);return route()}

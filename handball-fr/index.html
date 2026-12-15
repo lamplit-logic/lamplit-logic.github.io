@@ -624,23 +624,23 @@ const gcol=s=>Math.min(2,Math.floor(s.g.x/100)),grow=s=>Math.min(2,Math.floor(s.
 function tendRows(sh){const by={};for(const s of sh){if(!s.g||!onT(s)||isOutG(s.g))continue;const a=areaOf(s);if(!a||!TC[a])continue;(by[a]??=[]).push(s)}
   const rank=(l,f)=>{const c={};for(const s of l){const k=f(s);c[k]=(c[k]||0)+1}return Object.entries(c).map(([k,n])=>({k:+k,n})).sort((a,b)=>b.n-a.n)};
   return Object.entries(by).map(([a,l])=>{const sd=rank(l,gcol),c=sd[0].k,side=l.filter(s=>gcol(s)===c),hs=rank(side,grow),r=hs[0].k,p=pct(sd[0].n,l.length),hp=pct(hs[0].n,side.length);
-    return{a,l,c,r,n:sd[0].n,of:l.length,p,hn:hs[0].n,hp,c2:p<=50&&sd[1]?{k:sd[1].k,n:sd[1].n,p:pct(sd[1].n,l.length)}:null,r2:hp<=50&&hs[1]?{k:hs[1].k,n:hs[1].n,p:pct(hs[1].n,side.length)}:null,goals:side.filter(s=>s.res==='-').length}}).sort((x,y)=>y.of-x.of)}
+    return{a,l,c,r,n:sd[0].n,of:l.length,p,hn:hs[0].n,hp,c2:p<=50&&sd[1]?{k:sd[1].k,n:sd[1].n,p:pct(sd[1].n,l.length)}:null,goals:side.filter(s=>s.res==='-').length}}).sort((x,y)=>y.of-x.of)}
 const SIDEW=['לימין שלך','לאמצע','לשמאל שלך'],SIDES3=['ימין','אמצע','שמאל'],HW=['למעלה','לגובה אמצע','למטה'],HS=['למעלה','אמצע','למטה'];
 function tendCard(sh){const all=tendRows(sh);if(!all.length)return '';
   const ta=all.some(o=>o.a===S.ta)?S.ta:null,rows=ta?all.filter(o=>o.a===ta):all;
   const tc=p=>p>=60?'#d62828':p>=40?'#f77f00':'#4361ee';
   const arrow=(o,c,r,col,w)=>{const[x,y]=TC[o.a],g=gDraw({x:c*100+50,y:r*66.67+33});return `<line x1="${x}" y1="${y}" x2="${g.x}" y2="${g.y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity=".75"/><circle cx="${g.x}" cy="${g.y}" r="9" fill="${col}"/>`};
   let hl=rows.map(o=>{const[x,y]=TC[o.a],col=tc(o.p),px=o.a==='P'?x+54:x,py=o.a==='P'?y-6:y,w=2+Math.min(6,o.of);
-    const l1=`${o.p}% ${SIDES3[o.c]}${o.c2?` · ${o.c2.p}% ${SIDES3[o.c2.k]}`:''}`,l2=`${o.hp}% ${HS[o.r]}${o.r2?` · ${o.r2.p}% ${HS[o.r2.k]}`:''}`,bw=Math.max(82,Math.max(l1.length,l2.length)*7.2);
-    return `<g><rect x="${GX+o.c*80}" y="${GY}" width="80" height="160" fill="${col}" opacity=".13"/><rect x="${GX+o.c*80}" y="${(GY+o.r*53.33).toFixed(1)}" width="80" height="53.4" fill="${col}" opacity=".2"/>${o.c2?`<rect x="${GX+o.c2.k*80}" y="${GY}" width="80" height="160" fill="${col}" opacity=".09"/>`+arrow(o,o.c2.k,o.r,col,w*.6):''}${arrow(o,o.c,o.r,col,w)}${o.r2?arrow(o,o.c,o.r2.k,col,w*.6):''}
+    const l1=`${o.p}% ${SIDES3[o.c]}${o.c2?` · ${o.c2.p}% ${SIDES3[o.c2.k]}`:''}`,l2=`${o.hp}% ${HS[o.r]}`,bw=Math.max(82,Math.max(l1.length,l2.length)*7.2);
+    return `<g><rect x="${GX+o.c*80}" y="${GY}" width="80" height="160" fill="${col}" opacity=".13"/><rect x="${GX+o.c*80}" y="${(GY+o.r*53.33).toFixed(1)}" width="80" height="53.4" fill="${col}" opacity=".2"/>${o.c2?`<rect x="${GX+o.c2.k*80}" y="${GY}" width="80" height="160" fill="${col}" opacity=".09"/>`+arrow(o,o.c2.k,o.r,col,w*.6):''}${arrow(o,o.c,o.r,col,w)}
     <rect x="${px-bw/2}" y="${py-19}" width="${bw}" height="38" rx="9" fill="${col}"/><text x="${px}" y="${py-3}" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${l1}</text><text x="${px}" y="${py+12}" font-size="11" fill="#fff" text-anchor="middle">${l2}</text></g>`}).join('');
-  if(ta){const o=rows[0],cc={};for(const s of o.l){const k=gcol(s)+'_'+grow(s);cc[k]=(cc[k]||0)+1}
-    hl+=Object.entries(cc).map(([k,n])=>{const[c,r]=k.split('_').map(Number);return `<text x="${GX+c*80+40}" y="${GY+r*53.33+33}" font-size="15" font-weight="800" text-anchor="middle" fill="#14171c" stroke="#fff" stroke-width="3" paint-order="stroke">${pct(n,o.of)}%</text>`}).join('')+[0,1,2].map(c=>{const n=o.l.filter(s=>gcol(s)===c).length;return `<text x="${GX+c*80+40}" y="${GY+175}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mute)">${SIDES3[c]} ${pct(n,o.of)}%</text>`}).join('')}
+  if(ta){const o=rows[0];
+    hl+=''+[0,1,2].map(c=>{const n=o.l.filter(s=>gcol(s)===c).length;return `<text x="${GX+c*80+40}" y="${GY+175}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mute)">${SIDES3[c]} ${pct(n,o.of)}%</text>`}).join('')}
   const both=(a,b,W)=>`<b>${a.p}%</b> ${W[a.k]} <span class="mute">(${a.n})</span>${b?` · <b>${b.p}%</b> ${W[b.k]} <span class="mute">(${b.n})</span>`:''}`;
-  return `<div class="card"><h3>לאן הוא זורק מכל עמדה</h3><p class="mute" style="margin:-4px 0 8px">מכל עמדה: קודם הצד בשער שאליו הולכות רוב הזריקות שלו (ימין, אמצע או שמאל שלך), ואז בתוך הצד הזה, הגובה. כשזה חצי-חצי מוצג גם הצד השני. מחושב לבד מהרישומים (לפי הסינון).</p>
+  return `<div class="card"><h3>לאן הוא זורק מכל עמדה</h3><p class="mute" style="margin:-4px 0 8px">מכל עמדה: קודם הצד בשער שאליו הולכות רוב הזריקות שלו (ימין, אמצע או שמאל שלך), ואז בתוך הצד הזה, הגובה. כשהצד האהוב על 50% או פחות, מוצג גם הצד השני. מחושב לבד מהרישומים (לפי הסינון).</p>
    <div class="chips" style="margin-bottom:8px"><button class="chip sm" data-ta="" aria-pressed="${!ta}">כל העמדות</button>${all.map(o=>`<button class="chip sm" data-ta="${o.a}" aria-pressed="${ta===o.a}">${esc(areaName(o.a))} ${o.of}</button>`).join('')}</div>
-   ${fieldSVG('tfield',{lines:hl})}
-   <div class="scroll"><table><thead><tr><th>עמדה</th><th>צד אהוב</th><th>בתוך הצד</th><th>גולים לצד הזה</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(areaName(o.a))} <span class="mute">(${o.of})</span></td><td style="color:${tc(o.p)}">${both({k:o.c,n:o.n,p:o.p},o.c2,SIDEW)}</td><td>${both({k:o.r,n:o.hn,p:o.hp},o.r2,HW)}</td><td>${o.goals}</td></tr>`).join('')}</tbody></table></div></div>`}
+   ${fieldSVG('tfield',{areas:true,sel:ta?[ta]:[],lines:hl})}<p class="mute" style="margin:6px 0 0">לחץ על עמדה במגרש כדי לראות רק אותה, לחיצה נוספת מחזירה לכולן.</p>
+   <div class="scroll"><table><thead><tr><th>עמדה</th><th>צד אהוב</th><th>בתוך הצד</th><th>גולים לצד הזה</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(areaName(o.a))} <span class="mute">(${o.of})</span></td><td style="color:${tc(o.p)}">${both({k:o.c,n:o.n,p:o.p},o.c2,SIDEW)}</td><td>${both({k:o.r,n:o.hn,p:o.hp},null,HW)}</td><td>${o.goals}</td></tr>`).join('')}</tbody></table></div></div>`}
 // patterns from the order of his shots in each game
 function seqCard(sh){const byG={};for(const s of sh)if(s.type!=='pen')(byG[s.game]??=[]).push(s);
   const arrs=Object.values(byG).map(a=>a.sort((x,y)=>(x.gi||0)-(y.gi||0))),ok=s=>s.g&&!isOutG(s.g),side=s=>H(s.g);
@@ -875,6 +875,7 @@ app.onclick=e=>{
   if(Date.now()-adSup<450)return; // a drag of the arrow just ended: not a tap
   const t=e.target.closest('[data-area],[data-hl],button,a,svg.tap');if(!t)return;const d=t.dataset;
   if(d.hl!=null&&!e.target.closest('button[data-edit],button[data-del]')){S.hl=d.hl&&S.hl!==d.hl?d.hl:null;return route()}
+  if(d.area&&t.closest('#tfield')){S.ta=S.ta===d.area?null:d.area;return route()}
   if(d.area&&!t.closest('.sc')){S.f.areas=tog(S.f.areas,d.area);S.hl=null;return route()}
   if(d.player){S.pid=d.player;S.view='player';S.f=NEWF();S.hl=null;route();scrollTo(0,0);return}
   if(t.id==='back'){S.pid=null;S.view='team';route();scrollTo(0,0);return}

@@ -137,7 +137,7 @@ svg.field{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 @media(min-width:781px){.grid2.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.ctx{margin:12px 0 10px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--acc) 6%,transparent);display:grid;gap:8px}.ctxr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ctx input[type=number]{width:72px;min-height:36px;padding:4px 8px;font-size:16px}.ctx .mine{display:grid;gap:6px;border-top:1px dashed var(--line,#c9ced8);padding-top:8px}
 .hline{margin-top:6px;font-size:17px;font-weight:700;color:var(--acc)}.pseq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pseq span{border:1.5px solid var(--line,#c9ced8);border-radius:99px;padding:2px 10px;font-size:14px}.pseq span.g{border-color:var(--goal)}.pseq span.s{border-color:var(--sv,#11804a)}
 .nextg{text-decoration:none;color:inherit;border:2px solid var(--acc)}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:0 12px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:0 12px}
 @media(max-width:800px){.logwrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c";grid-template-rows:auto}}
 .lhd{padding:10px 14px}.lhd .logo{width:44px;height:44px}
 .kpis.sm{gap:12px;font-size:15px}.kpis.sm span{min-width:0}
@@ -416,7 +416,7 @@ function reelStop(){const R=REEL;if(!R)return;R.els.forEach(e=>{e.pause()});R.hl
 // two stacked <video>s on the same stream: one plays the current save, the other waits paused at the next one, then they swap (no pause between saves)
 async function reelStart(c,i=0){const v=$('#rv'),v2=$('#rv2');if(!v)return;const svs=reelShots(c);if(!svs.length)return;
   if(!REEL||REEL.v!==v){const R=REEL={v,els:[v,v2],a:0,i:0,svs,hls:[]};const src=c.video.m3u8;
-    $('#rbox').onclick=()=>{const t=$('#rtap');if(t&&!t.hidden){reelUnlock();return reelGo(R.i)}const e=R.els[R.a];e.paused?e.play().catch(()=>{}):e.pause()};
+    $('#rbox').onclick=()=>{const t=$('#rtap');if(t&&!t.hidden){reelUnlock();return reelGo(R.i)}const e=R.els[R.a];if(R.end)return reelGo(0);e.paused?e.play().catch(()=>{}):e.pause()};
     const nat=v.canPlayType('application/vnd.apple.mpegurl');
     if(!nat){if(!window.Hls){try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)})}catch(e){toast('לא הצלחתי לטעון את נגן הווידאו');return}}
       if(!Hls.isSupported()){toast('הדפדפן הזה לא מנגן את הסרטון');return}}
@@ -429,11 +429,11 @@ function seekWhenReady(e,t,play){const f=()=>{e.currentTime=t;if(play)e.play().c
 function reelPrep(){const R=REEL,n=R.svs[R.i+1];if(n)seekWhenReady(R.els[1-R.a],clipT(n),false)}
 function reelTick(e){const R=REEL;if(!R||e!==R.els[R.a])return;const s=R.svs[R.i];if(!s)return;
   const L=S.reelPad[0]+S.reelPad[1],f=Math.min(1,Math.max(0,(e.currentTime-clipT(s))/L)),bb=$('#rbar div');if(bb)bb.style.width=((R.i+f)/R.svs.length*100)+'%';
-  if(e.currentTime>=s.vt+S.reelPad[1]){if(R.i+1<R.svs.length)reelSwap();else{e.pause();const l=$('#rlab');if(l)l.textContent='סוף העצירות'}}}
+  if(e.currentTime>=s.vt+S.reelPad[1]){if(R.i+1<R.svs.length)reelSwap();else{e.pause();R.end=1;const l=$('#rlab');if(l)l.textContent='סוף העצירות'}}}
 function reelShow(){const R=REEL;R.els.forEach((e,j)=>e.style.visibility=j===R.a?'visible':'hidden');const t=$('#rtap');if(t){t.hidden=true;t.style.display='none'}reelLab()}
 function reelSwap(){const R=REEL,o=R.els[R.a];R.a=1-R.a;R.i++;const e=R.els[R.a],s=R.svs[R.i];
   if(Math.abs(e.currentTime-clipT(s))>1.5)e.currentTime=clipT(s);e.play().catch(()=>{});reelShow();o.pause();reelPrep()}
-function reelGo(i){const R=REEL;if(!R)return;R.i=Math.max(0,Math.min(R.svs.length-1,i));R.els[1-R.a].pause();seekWhenReady(R.els[R.a],clipT(R.svs[R.i]),true);reelShow();reelPrep()}
+function reelGo(i){const R=REEL;if(!R)return;if(R.end){R.end=0;if(i===R.i)i=0}R.i=Math.max(0,Math.min(R.svs.length-1,i));R.els[1-R.a].pause();seekWhenReady(R.els[R.a],clipT(R.svs[R.i]),true);reelShow();reelPrep()}
 function reelLab(){const R=REEL,s=R.svs[R.i],p=player(s.pid),l=$('#rlab');if(l)l.textContent=`עצירה ${R.i+1} מתוך ${R.svs.length}${p?` · #${p.num??'?'} ${pName(p)}`:''} · ${TYPES[s.type]}`}
 async function hlSave(k,f){if(!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|webm)$/i.test(f.name))return toast('זה לא קובץ וידאו');
   const b=$('#hlbody');if(b)b.textContent='שומר את הסרטון…';

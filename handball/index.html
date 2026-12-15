@@ -465,7 +465,7 @@ addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#phdrop')?.classList.rem
 addEventListener('drop',e=>{if(!phReady())return;e.preventDefault();const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f)readSheet(f);else{$('#phdrop')?.classList.remove('over');toast('צריך קובץ תמונה')}});
 addEventListener('paste',e=>{if(!phReady())return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();readSheet(f)}});
 function fromHash(){S.pid=null;const h=location.hash.slice(1);if(/^team-\d+$/.test(h)){S.view='team';S.team=+h.slice(5)}else S.view=['home','teams','games','log','me','photo'].includes(h)?h:'home'}
-addEventListener('hashchange',()=>{fromHash();route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{const m=location.hash.match(/^#imp=(GK[12]\.[\w\-+/=]+)$/);if(m){history.replaceState(null,'',location.pathname+location.search);askImport(m[1]);return}fromHash();route();scrollTo(0,0)});
 $('#help').onclick=()=>intro();
 const setDark=d=>{document.documentElement.dataset.theme=d?'dark':'light';$('#darkt').textContent=d?'☀️':'🌙';$('#darkt').setAttribute('aria-label',d?'מצב בהיר':'מצב כהה')};
 {let d=null;try{d=localStorage.getItem('gkstats-dark')}catch(e){}setDark(d==null?matchMedia('(prefers-color-scheme: dark)').matches:d==='1')}

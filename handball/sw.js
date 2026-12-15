@@ -1,5 +1,5 @@
 /* offline support for the shot-stats app: network first, cache as fallback */
-const CACHE='gkstats-afef48a3b9';
+const CACHE='gkstats-0797205ba1';
 const FILES=['./','index.html','league.json','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gkstats-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

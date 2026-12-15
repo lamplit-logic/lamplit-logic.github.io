@@ -149,11 +149,29 @@ svg.field{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 @keyframes burnbg{0%{background-position:0 0}100%{background-position:0 100%}}@keyframes burnglow{0%{filter:drop-shadow(0 0 1.5px #ff6a00)}100%{filter:drop-shadow(0 0 3px #ffae00)}}@keyframes burnwob{0%,100%{transform:skewX(0) scaleY(1)}30%{transform:skewX(-3deg) scaleY(1.05)}60%{transform:skewX(2deg) scaleY(.98)}80%{transform:skewX(-1deg) scaleY(1.07)}}@media(prefers-reduced-motion:reduce){.svp.burn{animation:none;filter:drop-shadow(0 0 5px #ff7a00)}}
 .gbar{position:sticky;top:0;z-index:6;padding:10px 12px}.gtog{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:inherit;color:inherit;padding:10px 14px;min-height:48px;cursor:pointer;font-weight:700;text-align:start}.gtog .mute{font-weight:400}.glist{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:60vh;overflow-y:auto}.grow{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit;padding:10px 12px;min-height:50px;cursor:pointer;text-align:start}.grow .gbx{flex:none;width:24px;height:24px;border:2px solid var(--line);border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:15px}.grow.on{border-color:var(--acc)}.grow.on .gbx{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.grow .gtx{flex:1}.grow .gn{color:var(--mute);font-size:13px}.gdone{margin-top:8px;width:100%}.gbh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.gbh .mute{font-size:13px}.gscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}.gch{flex:none;display:inline-flex;align-items:stretch;border:2px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;scroll-snap-align:start;font:inherit;min-height:44px;padding:0;cursor:pointer;color:inherit}button.gch{padding:6px 14px;font-weight:600}.gch button{border:0;background:none;font:inherit;color:inherit;padding:6px 12px;cursor:pointer;white-space:nowrap;font-weight:600}.gch .gplus{border-inline-start:1.5px solid var(--line);padding:6px 12px;font-weight:800}.gch.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.gch.on .gplus{border-color:color-mix(in srgb,var(--onacc) 40%,transparent)}.gch b{margin-inline-start:6px}
 .bar{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%}
+
+nav i,nav .sm{display:none}nav i{font-style:normal}
+@media(max-width:700px){nav#nav{position:fixed;bottom:0;left:0;right:0;margin:0;max-width:none;background:var(--card);border-top:1px solid var(--line);z-index:40;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0;overflow:visible;box-shadow:0 -4px 16px rgb(0 0 0/.08)}
+ nav#nav button{background:none;color:var(--mute);flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;padding:4px 0;min-height:54px;border-radius:12px}
+ nav#nav i{display:block;font-size:22px;line-height:1.15}nav#nav .sm{display:inline}nav#nav .lg{display:none}
+ nav#nav button[aria-current=true]{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:700}
+ header .top h1{font-size:20px}header .top h1 .mk{width:34px;height:34px}#help{padding:8px 10px!important}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}header{padding-bottom:12px}
+ .toast{bottom:calc(80px + env(safe-area-inset-bottom))}#tour{bottom:calc(66px + env(safe-area-inset-bottom))}
+ #resbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:35;margin:0;padding:8px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.12)}
+ body.haslog{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ #st1 .chips.pl1{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}#st1 .chips.pl1>*{flex:none;scroll-snap-align:start}}
+.nxt2{display:block;text-decoration:none;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 85%,#000),color-mix(in srgb,var(--acc) 70%,#fff));border:0;padding:18px}
+.nxt2 .nt{font-size:14px;opacity:.9}.nxt2 .vs{display:flex;align-items:center;justify-content:space-around;margin:12px 0}.nxt2 .vs .logo{width:72px;height:72px;background:#fff;border-radius:50%;padding:6px}.nxt2 .vs b{font-size:22px;font-weight:900}
+.nxt2 .on{font-size:20px;font-weight:900;text-align:center;margin-bottom:12px}.nxt2 .go{display:block;text-align:center;background:#fff;color:color-mix(in srgb,var(--acc) 80%,#000);border-radius:999px;padding:12px;font-weight:800}
+.lastg{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.lastg>div{flex:1}.lastg .svp{font-size:34px}
+.kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.kpi3>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 1px 2px rgb(0 0 0/.04)}.kpi3 b{display:block;font-size:28px;font-weight:900;line-height:1.15}.kpi3 span{font-size:13px;color:var(--mute)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;min-height:30px}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary:after{content:"▾";color:var(--mute);font-size:18px;transition:transform .2s}details.sec[open]>summary:after{transform:rotate(180deg)}details.sec[open]>summary{margin-bottom:10px}
 </style>
 </head>
 <body>
-<header><div class="top"><h1><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="9" fill="none" stroke="#12151b" stroke-width="2.2"/><path d="M3.5 9.5c3 1.2 6 1.2 8.5-.2s5.5-1.4 8.5-.2M3.5 14.5c3-1.2 6-1.2 8.5.2s5.5 1.4 8.5.2M12 3v18" fill="none" stroke="#12151b" stroke-width="1.8"/></svg></span><span>סטטיסטיקת זריקות<small>סקאוטינג לשוער</small></span></h1><button class="btn" id="help" aria-label="הסבר" style="margin-inline-start:auto;background:transparent;color:var(--lime);border-color:var(--lime);font-weight:700;min-height:38px">? הסבר</button></div>
-<nav id="nav"><button data-v="home">בית</button><button data-v="log">רישום משחק</button><button data-v="teams">הכנה ליריבה</button><button data-v="me">הסטטיסטיקה שלי</button></nav>
+<header><div class="top"><h1><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="9" fill="none" stroke="#12151b" stroke-width="2.2"/><path d="M3.5 9.5c3 1.2 6 1.2 8.5-.2s5.5-1.4 8.5-.2M3.5 14.5c3-1.2 6-1.2 8.5.2s5.5 1.4 8.5.2M12 3v18" fill="none" stroke="#12151b" stroke-width="1.8"/></svg></span><span>סטטיסטיקת זריקות<small>סקאוטינג לשוער</small></span></h1><button class="btn" id="darkt" aria-label="מצב כהה" style="background:transparent;color:var(--lime);border-color:var(--lime);min-width:44px;padding:8px 10px">🌙</button><button class="btn" id="help" aria-label="הסבר" style="margin-inline-start:auto;background:transparent;color:var(--lime);border-color:var(--lime);font-weight:700;min-height:38px">? הסבר</button></div>
+<nav id="nav"><button data-v="home"><i>🏠</i><span>בית</span></button><button data-v="log"><i>✍️</i><span class="lg">רישום משחק</span><span class="sm">רישום</span></button><button data-v="teams"><i>📋</i><span class="lg">הכנה ליריבה</span><span class="sm">יריבה</span></button><button data-v="me"><i>📊</i><span class="lg">הסטטיסטיקה שלי</span><span class="sm">שלי</span></button></nav>
 </header>
 <main id="app"><p class="mute">טוען את נתוני הליגה…</p></main>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
@@ -366,6 +384,7 @@ const legend=()=>`<div class="legend">${Object.entries(TYPES).map(([k,v])=>`<spa
 function route(){
   if(S.view==='player'&&!S.pid)S.view=S.team?'team':'teams';
   for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===S.view||((S.view==='team'||S.view==='player')&&b.dataset.v==='teams'));
+  document.body.classList.toggle('haslog',S.view==='log'&&!!S.charts[S.chart]&&!S.charts[S.chart].done);
   if(!S.L)return;
   const v={home:vHome,photo:vPhoto,teams:vTeams,team:vTeam,player:vPlayer,games:vGames,log:vLog,me:vMe}[S.view]||vHome;
   $('#app').innerHTML=(S.local&&S.view==='home'?'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>':'')+v();
@@ -404,6 +423,10 @@ addEventListener('paste',e=>{if(!phReady())return;const f=[...(e.clipboardData?.
 function fromHash(){S.pid=null;const h=location.hash.slice(1);if(/^team-\d+$/.test(h)){S.view='team';S.team=+h.slice(5)}else S.view=['home','teams','games','log','me','photo'].includes(h)?h:'home'}
 addEventListener('hashchange',()=>{fromHash();route();scrollTo(0,0)});
 $('#help').onclick=()=>intro();
+const setDark=d=>{document.documentElement.dataset.theme=d?'dark':'light';$('#darkt').textContent=d?'☀️':'🌙';$('#darkt').setAttribute('aria-label',d?'מצב בהיר':'מצב כהה')};
+{let d=null;try{d=localStorage.getItem('gkstatsfr-dark')}catch(e){}setDark(d==null?matchMedia('(prefers-color-scheme: dark)').matches:d==='1')}
+$('#darkt').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';setDark(d);try{localStorage.setItem('gkstatsfr-dark',d?'1':'0')}catch(e){}};
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.sec;if(!k)return;SEC[k]=e.target.open;try{localStorage.setItem('gkstatsfr-sec',JSON.stringify(SEC))}catch(e){}},true);
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pid=null;if(b.dataset.v==='log')S.pick=false;S.view=b.dataset.v;if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
 
 /* ---------- views ---------- */
@@ -481,8 +504,10 @@ function vHome(){
   const lst=Object.entries(S.charts).filter(([k,c])=>(c.shots||[]).length&&!c.done&&gameById(c.game)).sort((a,b)=>(b[1].shots.at(-1).at||0)-(a[1].shots.at(-1).at||0));
   const cont=lst[0]&&(([k,c])=>{const g=gameById(c.game);return `<button class="tile big pri" data-chart="${esc(c.game)}" data-tid="${c.team}"${c.mine?' data-mine="1"':''}>${logo(c.team)}<span><b>להמשיך לרשום</b><small>${esc(team(c.team).name)} נגד ${esc(team(opp(g,c.team)).name)} · ${c.shots.length} זריקות</small></span></button>`})(lst[0]);
   const mt=S.over.__me?.team,ng=mt&&S.L.games.find(g=>(g.home===mt||g.away===mt)&&g.date>=todayStr()),no=ng&&opp(ng,mt);
-  const nextCard=ng?`<a class="card hd nextg" href="#team-${no}">${logo(no,'logo big')}<div><b style="font-size:19px">המשחק הבא שלך: נגד ${esc(team(no).name)}</b><br><span class="mute">${esc(fmtDate(ng.date))}${ng.time?' · '+esc(ng.time):''}${ng.comp?' · '+esc(ng.comp):''}</span></div><span class="btn pri" style="margin-inline-start:auto">להתכונן אליהם</span></a>`:'';
-  return `${nextCard}<h2>מה עושים היום?</h2><p class="mute" style="margin:0 0 12px">בוחרים אחת משלוש האפשרויות. תמיד אפשר לחזור לכאן בלחיצה על "בית".</p>
+  const nextCard=ng?`<a class="card nxt2" href="#team-${no}"><div class="nt">המשחק הבא · ${esc(fmtDate(ng.date))}${ng.time?' · '+esc(ng.time):''}${ng.comp?' · '+esc(ng.comp):''}</div><div class="vs">${logo(mt)}<b>נגד</b>${logo(no)}</div><div class="on">${esc(team(no).name)}</div><span class="go">📋 דוח הכנה ליריבה</span></a>`:'';
+  const lm=Object.entries(S.charts).filter(([k,c])=>c.mine&&(c.shots||[]).length&&gameById(c.game)).sort((a,b)=>gameById(b[1].game).date.localeCompare(gameById(a[1].game).date))[0];
+  const lastG=lm?(([k,c])=>{const g=gameById(c.game),my=c.shots.filter(s=>s.gk!=='other'&&s.res!=='o');if(!my.length)return '';const sv=my.filter(s=>s.res==='+').length;return `<a class="card lastg" href="#me"><div><span class="mute">המשחק האחרון שלי</span><br><b>נגד ${esc(team(c.team).name)}</b> <span class="mute">${esc(fmtDate(g.date))} · ${sv} עצירות מתוך ${my.length}</span></div>${pctTag(sv,my.length)}</a>`})(lm):'';
+  return `${nextCard}${lastG}<h2>מה עושים היום?</h2><p class="mute" style="margin:0 0 12px">בוחרים אחת משלוש האפשרויות. תמיד אפשר לחזור לכאן בלחיצה על "בית".</p>
   <div class="tiles">${cont||''}
    <a class="tile" href="#log"><span class="ic">1</span><span><b>לרשום משחק</b><small>בוחרים קבוצה ומשחק, ורושמים כל זריקה: מי, מאיפה, לאן ומה קרה.</small></span></a>
    <a class="tile" href="#teams"><span class="ic">2</span><span><b>להתכונן ליריבה</b><small>בוחרים קבוצה ורואים לאן כל שחקן זורק, עם מסקנות.</small></span></a>
@@ -568,7 +593,7 @@ function vLog(){
    <div class="kpis sm"><span><b>${shots.length}</b> זריקות</span><span class="plus">${shots.length-goals-outs} ${meGk?'הצלות':'החטאות'}</span>${outs?`<span>${outs} החוצה</span>`:''}<span class="minus">${goals} גולים</span></div>
    ${shots.length?'<button class="btn" id="undo">ביטול אחרון</button><button class="btn pri" id="finish">✓ סיום רישום</button><button class="btn" data-share="'+esc(S.chart)+'">📤 שיתוף</button>':''}<button class="btn" id="chgame">משחק אחר</button></div>
   <div class="logwrap"><div class="la">
-   <div class="card" id="st1">${SH(1,'מי זרק?')}<div class="chips">${ps.map(p=>`<button class="chip pchip" data-pick="${esc(p.id)}" aria-pressed="${sel.pid===p.id}"><b>${esc(p.num??'?')}</b><small>${esc(pName(p))}</small></button>`).join('')}<button class="chip pchip" id="addp"><b>+</b><small>שחקן חסר</small></button></div>
+   <div class="card" id="st1">${SH(1,'מי זרק?')}<div class="chips pl1">${ps.map(p=>`<button class="chip pchip" data-pick="${esc(p.id)}" aria-pressed="${sel.pid===p.id}"><b>${esc(p.num??'?')}</b><small>${esc(pName(p))}</small></button>`).join('')}<button class="chip pchip" id="addp"><b>+</b><small>שחקן חסר</small></button></div>
    ${SH(2,'איזו זריקה?')}<div class="chips">${Object.entries(TYPES).map(([k,v])=>`<button class="chip ty" style="--c:${tc(k)}" data-type="${k}" aria-pressed="${sel.type===k}">${v}</button>`).join('')}</div>
    <div class="chips" style="margin-top:6px">${Object.entries(STYLES).map(([k,v])=>`<button class="chip sm" data-style="${k}" aria-pressed="${sel.style===k}">${v}</button>`).join('')}</div>
    ${c.mine?`<div class="chips" style="margin-top:10px"><span class="mute" style="align-self:center">בשער:</span><button class="chip sm" data-gk="me" aria-pressed="${S.gkMe!==false}">אני</button><button class="chip sm" data-gk="other" aria-pressed="${S.gkMe===false}">שוער אחר</button></div>`:`<label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mine" style="width:auto;min-height:0"> אני השוער במשחק הזה</label>`}   ${meGk?`<div class="ctx"><div class="mine"><div class="chips"><span class="mute" style="align-self:center">אם גול, הטעות שלי (לא חובה):</span>${Object.entries(WHY).map(([k,v])=>`<button class="chip sm" data-why="${k}" aria-pressed="${sel.why===k}">${v}</button>`).join('')}</div></div></div>`:''}
@@ -576,7 +601,7 @@ function vLog(){
   </div><div class="lb">
    <div class="card">${SH(3,'מאיפה ולאן? לחץ במגרש ואז בשער')}<p class="step">${step}</p>${fieldSVG('lfield',{tap:true,lines:shotLines(prev,{faint:true}),marks})}
    ${pen?'':`<div class="amode"><button class="chip sm" id="amode" aria-pressed="${S.amode==='a'}">↪ מאיפה הגיע לזריקה (לא חובה)</button>${sel.a?`${sel.k?'<button class="chip sm" id="astraight">חץ רגיל</button>':''}<button class="chip sm" id="aclear">מחק חץ</button><span class="mute" style="flex-basis:100%;font-size:13px">טיפ: לחיצה ארוכה על החץ וגרירה מותחת אותו כמו גומייה. גרירה של הנקודה בהתחלה מזיזה אותה.</span>`:''}</div>`}
-   ${SH(4,'מה קרה?')}<div class="res" style="margin-top:4px"><button class="sv" data-res="+" ${ready&&!gOut?'':'disabled'}>${svW}</button><button class="gl" data-res="-" ${ready&&!gOut?'':'disabled'}>גול</button><button class="ou" data-res="o" ${ready?'':'disabled'}>החוצה</button></div>
+   ${SH(4,'מה קרה?')}<div class="res" id="resbar" style="margin-top:4px"><button class="sv" data-res="+" ${ready&&!gOut?'':'disabled'}>${svW}</button><button class="gl" data-res="-" ${ready&&!gOut?'':'disabled'}>גול</button><button class="ou" data-res="o" ${ready?'':'disabled'}>החוצה</button></div>
    <details style="margin-top:10px"${sel.note||sel.v||sel.vid?' open':''}><summary>הערה וסרטון לזריקה</summary>${mediaFields(sel,'s')}</details>
    <p class="mute kbd" style="margin:10px 0 0">קיצורי מקלדת: <kbd>1</kbd>-<kbd>4</kbd> סוג זריקה · <kbd>S</kbd> ${svW} · <kbd>G</kbd> גול · <kbd>O</kbd> החוצה · <kbd>A</kbd> מאיפה הגיע · <kbd>Z</kbd> ביטול אחרון · <kbd>Esc</kbd> ניקוי</p></div>
   </div>
@@ -626,6 +651,8 @@ function tendRows(sh){const by={};for(const s of sh){if(!s.g||!onT(s)||isOutG(s.
   return Object.entries(by).map(([a,l])=>{const sd=rank(l,gcol),c=sd[0].k,side=l.filter(s=>gcol(s)===c),hs=rank(side,grow),r=hs[0].k,p=pct(sd[0].n,l.length),hp=pct(hs[0].n,side.length);
     return{a,l,c,r,n:sd[0].n,of:l.length,p,hn:hs[0].n,hp,c2:p<=50&&sd[1]?{k:sd[1].k,n:sd[1].n,p:pct(sd[1].n,l.length)}:null,goals:side.filter(s=>s.res==='-').length}}).sort((x,y)=>y.of-x.of)}
 const SIDEW=['לימין שלך','לאמצע','לשמאל שלך'],SIDES3=['ימין','אמצע','שמאל'],HW=['למעלה','לגובה אמצע','למטה'],HS=['למעלה','אמצע','למטה'];
+const SEC=(()=>{try{return JSON.parse(localStorage.getItem('gkstatsfr-sec')||'{}')}catch(e){return {}}})();
+function sec(k,h){if(!h)return '';const m=h.match(/^<div class="card"><h3>([\s\S]*?)<\/h3>/);if(!m||!h.endsWith('</div>'))return h;return `<details class="card sec" data-sec="${k}"${SEC[k]?' open':''}><summary>${m[1]}</summary>${h.slice(m[0].length,-6)}</details>`}
 function gpick(attr,rows,sel,total){const open=S.gopen===attr,lab=sel.length?(sel.length===1?rows.find(r=>r.id===sel[0])?.t||'משחק אחד':sel.length+' משחקים נבחרו'):'כל המשחקים';
   return `<div class="card gbar"><button class="gtog" data-gopen="${attr}"><span>משחקים: ${esc(lab)} <span class="mute">(${sel.length?sel.length:rows.length} מתוך ${rows.length})</span></span><span>${open?'▲':'▼'}</span></button>${open?`<div class="glist"><button class="grow${sel.length?'':' on'}" data-${attr}=""><span class="gbx">${sel.length?'':'✓'}</span><span class="gtx"><b>כל המשחקים</b></span><span class="gn">${total}</span></button>${rows.map(r=>{const on=sel.includes(r.id);return `<button class="grow${on?' on':''}" data-${attr}="${esc(r.id)}"><span class="gbx">${on?'✓':''}</span><span class="gtx">${esc(r.t)}</span><span class="gn">${r.n}</span></button>`}).join('')}</div><button class="btn pri gdone" data-gopen="${attr}">סיום</button>`:''}</div>`}
 function tendCard(sh){const all=tendRows(sh);if(!all.length)return '';
@@ -673,18 +700,20 @@ function vPlayer(){
   const cnt=(fn,k)=>all.filter(s=>fn(s)===k).length;
   const fil=f.types.length||f.styles.length||f.bands.length||f.areas.length||f.games.length;
   const gbar=games.length>1?gpick('fgm',[...games].sort((a,b)=>(gameById(b)?.date||'').localeCompare(gameById(a)?.date||'')).map(id=>{const g=gameById(id);return{id,t:g?fmtDate(g.date)+' נגד '+team(opp(g,tid)).name:'?',n:all.filter(s=>s.game===id).length+' זריקות'}}),f.games,all.length+' זריקות'):'';
-  return `<button class="btn" id="back">→ ${esc(team(tid).name)}</button><div style="height:10px"></div>${head}${gbar}
+  const onG=sh.filter(s=>s.g&&!isOutG(s.g)&&s.type!=='pen'),sd=[0,1,2].map(c=>onG.filter(s=>gcol(s)===c).length),fc=sd.indexOf(Math.max(...sd)),gl=sh.filter(s=>s.res==='-').length,gp=pct(gl,sh.length);
+  const kpi=sh.length?`<div class="kpi3"><div><b>${sh.length}</b><span>זריקות</span></div><div><b style="color:${gp>=60?'var(--goal)':gp<40?'var(--save)':'inherit'}">${gp}%</b><span>גולים (${gl})</span></div><div><b>${onG.length?SIDES3[fc]:'-'}</b><span>${onG.length?`צד אהוב ${pct(sd[fc],onG.length)}%`:'צד אהוב'}</span></div></div>`:'';
+  return `<button class="btn" id="back">→ ${esc(team(tid).name)}</button><div style="height:10px"></div>${head}${gbar}${kpi}
   ${all.length?`<div class="grid2"><div><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
      <div class="chips" style="margin-bottom:10px"><button class="chip sm" data-fa="" aria-pressed="${!f.areas.length}">כל העמדות</button>${Object.entries(AREAS).map(([k,v])=>{const n=cnt(areaOf,k);return `<button class="chip sm" data-fa="${k}" aria-pressed="${f.areas.includes(k)}">${v} ${n}</button>`}).join('')}</div>
      ${fieldSVG('pfield',{areas:true,sel:f.areas,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזורים במגרש (אפשר כמה) כדי לסנן לפי מקום.</p></div>
-   ${tendCard(sh)}${isTeam?'':seqCard(gsh)}</div>
-   <div>${myConc()}<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>
+   ${sec('tend',tendCard(sh))}${isTeam?'':sec('seq',seqCard(gsh))}</div>
+   <div>${sec('my',myConc())}${sec('ins',`<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>`)}
    <div class="card"><h3>סינון</h3>
     <div class="chips">${Object.entries(TYPES).map(([k,v])=>{const n=cnt(s=>s.type,k);return `<button class="chip ty" style="--c:${tc(k)}" data-ft="${k}" aria-pressed="${f.types.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     <div class="chips" style="margin-top:8px">${Object.entries(BANDS).map(([k,v])=>{const n=cnt(bandOfShot,k);return `<button class="chip" data-fb="${k}" aria-pressed="${f.bands.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     <div class="chips" style="margin-top:8px">${Object.entries(STYLES).map(([k,v])=>{const n=cnt(s=>s.style||'reg',k);return `<button class="chip sm" data-fs="${k}" aria-pressed="${f.styles.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     ${fil?'<button class="btn" id="fclear" style="margin-top:10px">ניקוי סינון</button>':''}</div></div></div>
-  ${isTeam?'':penCard(all)}<div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true,hl:true})}</div>`
+  ${isTeam?'':sec('pen',penCard(all))}${sec('all',`<div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true,hl:true})}</div>`)}`
   :`${myConc()}<div class="card"><p>עוד אין זריקות ${isTeam?'לקבוצה':'לשחקן הזה'}. בחר משחק של ${esc(team(tid).name)} מ<a href="#team-${tid}">דף הקבוצה</a> ורשום אותו.</p></div>`}`;
 }
 

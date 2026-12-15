@@ -388,7 +388,31 @@ function route(){
   if(!S.L)return;
   const v={home:vHome,photo:vPhoto,teams:vTeams,team:vTeam,player:vPlayer,games:vGames,log:vLog,me:vMe}[S.view]||vHome;
   $('#app').innerHTML=(S.local&&S.view==='home'?'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>':'')+v();
+  if($('#hlcard'))fillHL();
 }
+// highlights video per game: the file stays on this device (IndexedDB); a link works on every device
+const VDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('gkstats-vid',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const vOp=async(m,...a)=>{const db=await VDB();return new Promise((res,rej)=>{const q=db.transaction('v',m==='get'?'readonly':'readwrite').objectStore('v')[m](...a);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+let HLURL=null;
+async function fillHL(){const card=$('#hlcard'),k=card.dataset.k,c=S.charts[k],b=$('#hlbody');if(!c||!b)return;
+  if(HLURL){URL.revokeObjectURL(HLURL);HLURL=null}
+  let blob=null;try{blob=await vOp('get',k)}catch(e){}
+  if(!$('#hlcard')||$('#hlcard').dataset.k!==k)return;
+  const link=c.hlUrl?`<p style="margin:8px 0 0"><a class="btn pri" style="text-decoration:none" href="${esc(c.hlUrl)}" target="_blank" rel="noopener">▶ לצפייה בסרטון (קישור)</a> <button class="btn" id="hldelu">הסרת הקישור</button></p>`:'';
+  if(blob){HLURL=URL.createObjectURL(blob);b.className='';b.innerHTML=`<video src="${HLURL}" controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video><div class="chips" style="margin-top:8px"><a class="btn" style="text-decoration:none" href="${HLURL}" download="${esc(c.hlName||'highlights.mp4')}">⬇ הורדה</a><button class="btn" id="hlrep">החלפת הסרטון</button><button class="btn" id="hldel">מחיקת הסרטון</button></div><p class="mute" style="margin:6px 0 0">${esc(c.hlName||'')} · ${(blob.size/1048576).toFixed(blob.size<1e7?1:0)}MB · שמור במכשיר הזה בלבד</p>${link}<input type="file" id="hlfile" accept="video/*" hidden>`;return}
+  b.className='';b.innerHTML=`${link}<div class="drop" id="hldrop" style="margin-top:${link?10:0}px"><span class="big">🎬</span>לצרף את סרטון העצירות של המשחק<span class="mute" style="font-weight:400">לחץ כדי לבחור קובץ, או גרור אותו לכאן (למשל הקובץ "עצירות - …" מהשולחן העבודה)</span><input type="file" id="hlfile" accept="video/*" hidden></div>
+   ${c.hlUrl?'':`<details style="margin-top:8px"><summary class="mute">או קישור לסרטון (יוטיוב / גוגל דרייב) שיעבוד גם בטלפון</summary><div class="row" style="margin-top:6px"><input id="hlurl" type="url" placeholder="https://…" dir="ltr"><button class="btn pri" id="hlsaveu" style="flex:0 0 auto">שמירה</button></div></details>`}
+   <p class="mute" style="margin:6px 0 0">קובץ שמצרפים נשמר רק במכשיר הזה. כדי לראות אותו גם בטלפון, צריך לצרף שם את אותו קובץ או לשמור קישור.</p>`;
+  const d=$('#hldrop');if(d){d.onclick=()=>$('#hlfile').click();d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)hlSave(k,f)}}}
+async function hlSave(k,f){if(!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|webm)$/i.test(f.name))return toast('זה לא קובץ וידאו');
+  const b=$('#hlbody');if(b)b.textContent='שומר את הסרטון…';
+  try{await vOp('put',f,k);const c=S.charts[k];c.hlName=f.name;save('charts',k);toast('הסרטון צורף למשחק')}catch(e){toast('השמירה נכשלה. אולי אין מספיק מקום במכשיר')}fillHL()}
+document.addEventListener('change',e=>{if(e.target.id==='hlfile'&&e.target.files[0])hlSave($('#hlcard').dataset.k,e.target.files[0])});
+document.addEventListener('click',async e=>{const t=e.target.closest('#hlrep,#hldel,#hlsaveu,#hldelu');if(!t)return;const k=$('#hlcard')?.dataset.k,c=k&&S.charts[k];if(!c)return;
+  if(t.id==='hlrep')return $('#hlfile').click();
+  if(t.id==='hldel'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='ללחוץ שוב כדי למחוק';return}try{await vOp('delete',k)}catch(e){}delete c.hlName;save('charts',k);return fillHL()}
+  if(t.id==='hlsaveu'){const u=$('#hlurl').value.trim();if(!/^https:\/\/\S+$/.test(u))return toast('צריך קישור שמתחיל ב-https://');c.hlUrl=u;save('charts',k);return fillHL()}
+  if(t.id==='hldelu'){delete c.hlUrl;save('charts',k);return fillHL()}});
 addEventListener('keydown',e=>{
   if(S.view!=='log'||e.ctrlKey||e.metaKey||e.altKey||$('#dlg')?.open||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;
   const c=S.charts[S.chart];if(!c||c.done)return;
@@ -612,6 +636,7 @@ function vDone(c){
   return `<div class="card hd lhd">${logo(c.team)}<div><b>${esc(team(c.team).name)}</b> <span class="mute">נגד ${esc(team(opp(g,c.team)).name)} · ${esc(fmtDate(g.date))}</span><div class="plus" style="margin-top:2px">✓ הרישום הסתיים</div></div>
    <div class="kpis sm"><span><b>${shots.length}</b> זריקות</span><span class="plus">${shots.length-goals-outs} ${meGk?'הצלות':'החטאות'}</span>${outs?`<span>${outs} החוצה</span>`:''}<span class="minus">${goals} גולים</span></div>
    <button class="btn pri" data-share="${esc(S.chart)}">📤 שיתוף המשחק</button><button class="btn" id="reopen">+ הוספת זריקות</button><a class="btn pri" style="text-decoration:none" href="#team-${c.team}">לדוח של ${esc(team(c.team).name)}</a></div>
+  <div class="card" id="hlcard" data-k="${esc(S.chart)}"><h3>🎬 סרטון היילייטס של המשחק</h3><div id="hlbody" class="mute">טוען…</div></div>
   <div class="card" style="max-width:620px;margin-inline:auto"><h3>כל הזריקות במשחק</h3>${fieldSVG('dfield',{lines:shotLines(shots,{num:true,me:meGk})})}${legend()}</div>
   <div class="card"><h3>עריכה</h3><p class="mute" style="margin-top:0">לחץ ✎ כדי לתקן זריקה (שחקן, סוג, מיקום, תוצאה, הערה), או ✕ כדי למחוק אותה.</p>${shotTable([...shots].reverse(),{del:true,me:meGk})}</div>`;
 }

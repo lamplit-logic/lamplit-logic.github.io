@@ -616,6 +616,19 @@ function penCard(sh){const ps=sh.filter(s=>s.type==='pen'&&s.g);if(!ps.length)re
   const st=ps.filter(s=>s.style&&s.style!=='reg');if(st.length)li.push(`פנדלים מיוחדים: ${Object.entries(top(st,s=>STYLES[s.style]).all).map(([k,v])=>k+' '+v).join(', ')}.`);
   return `<div class="card"><h3>פרופיל פנדלים</h3><div class="grid2"><div>${penSVG(ps)}<p class="mute" style="margin:4px 0 0;text-align:center">המספרים לפי הסדר · עיגול מלא = גול, ריק = לא נכנס · מבט של השוער</p></div>
    <div><ul class="ins lg">${li.map(x=>`<li>${x}</li>`).join('')}</ul><div class="mute" style="margin-top:8px">הרצף האחרון</div><div class="pseq">${ps.slice(-6).map((s,i,a)=>`<span class="${s.res==='-'?'g':'s'}">${ps.length-a.length+i+1}. ${esc(goalWord(s))}</span>`).join('')}</div></div></div></div>`}
+// from each court area: where most of his shots go (3x3 goal zones), with the share of shots from there
+const TC={LW:[30,52],L69:[80,110],L9:[62,232],C69:[200,160],C9:[200,234],R9:[338,232],R69:[320,110],RW:[370,52],P:[200,140]};
+const ZW=(c,r)=>c===1&&r===1?'באמצע השער':[['גבוה','בגובה אמצע','נמוך'][r],['לימין שלך','באמצע','לשמאל שלך'][c]].join(' ');
+function tendRows(sh){const by={};for(const s of sh){if(!s.g||!onT(s)||isOutG(s.g))continue;const a=areaOf(s);if(!a||!TC[a])continue;(by[a]??=[]).push(s)}
+  return Object.entries(by).map(([a,l])=>{const t=top(l,s=>Math.min(2,Math.floor(s.g.x/100))+'_'+Math.min(2,Math.floor(s.g.y/66.67)));const[c,r]=t.k.split('_').map(Number);return{a,c,r,n:t.n,of:l.length,p:pct(t.n,l.length),goals:l.filter(s=>s.res==='-'&&Math.min(2,Math.floor(s.g.x/100))===c&&Math.min(2,Math.floor(s.g.y/66.67))===r).length}}).sort((x,y)=>y.of-x.of)}
+function tendCard(sh){const rows=tendRows(sh);if(!rows.length)return '';
+  const tc=p=>p>=60?'#d62828':p>=40?'#f77f00':'#4361ee';
+  const hl=rows.map(o=>{const[x,y]=TC[o.a],g=gDraw({x:o.c*100+50,y:o.r*66.67+33}),col=tc(o.p),px=o.a==='P'?x+52:x,py=o.a==='P'?y-6:y;
+    return `<g><rect x="${GX+o.c*80}" y="${(GY+o.r*53.33).toFixed(1)}" width="80" height="53.4" fill="${col}" opacity=".16"/><line x1="${x}" y1="${y}" x2="${g.x}" y2="${g.y}" stroke="${col}" stroke-width="${2+Math.min(6,o.of)}" stroke-linecap="round" opacity=".75"/><circle cx="${g.x}" cy="${g.y}" r="9" fill="${col}"/>
+    <rect x="${px-30}" y="${py-17}" width="60" height="34" rx="9" fill="${col}"/><text x="${px}" y="${py-1}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">${o.p}%</text><text x="${px}" y="${py+12}" font-size="10" fill="#fff" text-anchor="middle">${o.n}/${o.of}</text><title>${areaName(o.a)}: ${ZW(o.c,o.r)} · ${o.n} מתוך ${o.of}</title></g>`}).join('');
+  return `<div class="card"><h3>לאן הוא זורק מכל עמדה</h3><p class="mute" style="margin:-4px 0 8px">מכל עמדה: המקום בשער שאליו הולכות רוב הזריקות שלו משם, ובכמה אחוז מהזריקות. מחושב לבד מהרישומים (לפי הסינון).</p>
+   ${fieldSVG('tfield',{lines:hl})}
+   <div class="scroll"><table><thead><tr><th>עמדה</th><th>לרוב הולך</th><th>אחוז</th><th>גולים משם</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(areaName(o.a))}</td><td><b>${ZW(o.c,o.r)}</b></td><td><b style="color:${tc(o.p)}">${o.p}%</b> <span class="mute">(${o.n}/${o.of})</span></td><td>${o.goals}</td></tr>`).join('')}</tbody></table></div></div>`}
 function headline(sh){const wg=sh.filter(s=>s.g&&onT(s)&&!isOutG(s.g)&&s.type!=='pen');if(wg.length<3)return '';
   const t=top(wg,s=>areaName(areaOf(s))+'|'+VN[V(s.g)]+' '+HN[H(s.g)]);if(t&&t.n>=3){const[a,g]=t.k.split('|');return `<div class="hline">הכי חשוב: מ${/^[69]/.test(a)?'-':''}${esc(a)}, ${esc(g)} (${t.n} מתוך ${wg.length})</div>`}
   const g=top(wg,s=>VN[V(s.g)]+' '+HN[H(s.g)]);return g&&g.n>=2?`<div class="hline">הכי חשוב: ${esc(g.k)} (${g.n} מתוך ${wg.length})</div>`:''}
@@ -629,9 +642,10 @@ function vPlayer(){
   const cnt=(fn,k)=>all.filter(s=>fn(s)===k).length;
   const fil=f.types.length||f.styles.length||f.bands.length||f.areas.length||f.games.length;
   return `<button class="btn" id="back">→ ${esc(team(tid).name)}</button><div style="height:10px"></div>${head}
-  ${all.length?`<div class="grid2"><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
+  ${all.length?`<div class="grid2"><div><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
      <div class="chips" style="margin-bottom:10px"><button class="chip sm" data-fa="" aria-pressed="${!f.areas.length}">כל העמדות</button>${Object.entries(AREAS).map(([k,v])=>{const n=cnt(areaOf,k);return `<button class="chip sm" data-fa="${k}" aria-pressed="${f.areas.includes(k)}">${v} ${n}</button>`}).join('')}</div>
      ${fieldSVG('pfield',{areas:true,sel:f.areas,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזורים במגרש (אפשר כמה) כדי לסנן לפי מקום.</p></div>
+   ${tendCard(sh)}</div>
    <div>${myConc()}<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>
    <div class="card"><h3>סינון</h3>
     <div class="chips">${Object.entries(TYPES).map(([k,v])=>{const n=cnt(s=>s.type,k);return `<button class="chip ty" style="--c:${tc(k)}" data-ft="${k}" aria-pressed="${f.types.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>

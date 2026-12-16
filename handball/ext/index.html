@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>התוסף לכרום – סטטיסטיקת זריקות</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3ee,#0b0d11);--card:light-dark(#fff,#171a21);--ink:light-dark(#14171c,#eef0ea);--mute:light-dark(#5d6470,#9ba2ad);--line:light-dark(#e1e3dc,#2a2f39);--acc:light-dark(#0a58d0,#5aa9ff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:#0b1630;color:#fff;padding:18px 20px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.8}
+main{max-width:760px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:19px}ol{margin:0;padding-inline-start:22px}li{margin:8px 0}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 22px;margin:6px 0}
+code{background:light-dark(#eef1f6,#232833);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:embed}
+.mute{color:var(--mute)}.warn{border-color:#e0a100}
+</style>
+</head>
+<body>
+<header><h1>🧩 התוסף לכרום</h1><p>רושמים זריקות תוך כדי צפייה במשחק בפיקסלוט, ומקבלים סרטון של העצירות</p></header>
+<main>
+<div class="card">
+<h2>מה התוסף עושה</h2>
+<ul>
+<li>חלונית בצד של כרום, ליד הווידאו של פיקסלוט. לוחצים על המגרש ועל השער בדיוק כמו באפליקציה.</li>
+<li>לכל זריקה נשמרת השנייה בסרטון. לחיצה על שורה ברשימה קופצת לרגע הזה.</li>
+<li>אפשר לסמן מאיפה השחקן הגיע לזריקה (↪ או A), ולמתוח את החץ כמו גומייה.</li>
+<li><b>🎬 סרטון עצירות</b> מכין קובץ וידאו של העצירות בלבד (7 שניות לפני כל סימון ועד שנייה אחריו). הוא נשמר בתיקיית ההורדות, בתוך <b>gk-saves</b>.</li>
+<li><b>העברה לאפליקציה</b> שולח את המשחק לאפליקציה בטלפון, וגם שם העצירות מתנגנות.</li>
+</ul>
+<p class="mute">עובד במחשב (Windows או Mac) בכרום גרסה 116 ומעלה. לא בטלפון. צריך גישה משלך לפיקסלוט.</p>
+</div>
+<div class="card">
+<h2>התקנה (פעם אחת, כ-2 דקות)</h2>
+<ol>
+<li><a class="btn" href="gk-stats-extension.zip" download>⬇ הורדת התוסף</a></li>
+<li>לפתוח את הקובץ שירד (לחיצה כפולה) כדי לחלץ אותו לתיקייה. כדאי להעביר את התיקייה למקום קבוע, למשל "מסמכים", ולא למחוק אותה.</li>
+<li>בכרום לכתוב בשורת הכתובת <code>chrome://extensions</code> וללחוץ Enter.</li>
+<li>למעלה בצד להדליק את <b>מצב מפתח</b> (Developer mode).</li>
+<li>ללחוץ <b>טעינת פריט לא ארוז</b> (Load unpacked) ולבחור את התיקייה שחילצת.</li>
+<li>ללחוץ על סמל הפאזל 🧩 ליד שורת הכתובת, ולנעוץ את "סטטיסטיקת זריקות".</li>
+</ol>
+</div>
+<div class="card">
+<h2>שימוש</h2>
+<ol>
+<li>להיכנס לפיקסלוט ולפתוח משחק. להריץ את הווידאו כמה שניות.</li>
+<li>ללחוץ על סמל התוסף. החלונית נפתחת בצד.</li>
+<li>אם הווידאו לא נמצא: לרענן את הדף של פיקסלוט ולהריץ את המשחק כמה שניות.</li>
+<li>לבחור קבוצה ומשחק, ולרשום זריקות. קיצורים: <code>1-4</code> סוג זריקה, <code>S</code> עצירה, <code>G</code> גול, <code>O</code> החוצה, <code>A</code> מאיפה הגיע, <code>Z</code> ביטול, רווח עצירת הווידאו, חצים ±5 שניות.</li>
+<li>בסוף ללחוץ <b>🎬 סרטון עצירות</b> כדי לקבל את הסרטון, או <b>העברה לאפליקציה</b>.</li>
+</ol>
+</div>
+<div class="card warn">
+<h2>עדכון לגרסה חדשה</h2>
+<p>מורידים שוב את הקובץ, מחלצים לאותה תיקייה (מחליפים את הקבצים), וב-<code>chrome://extensions</code> לוחצים ⟳ בכרטיס של התוסף. הרישומים שלך נשמרים.</p>
+</div>
+<p class="mute"><a href="../">← חזרה לאפליקציה</a></p>
+</main>
+</body>
+</html>

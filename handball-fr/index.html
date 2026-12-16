@@ -954,12 +954,12 @@ function fillVT(cur,list,mine){const sv=cur.shots.filter(s=>s.res==='+'&&(!mine|
   for(const e of ok){if(sv.some(s=>s.vt!=null&&Math.abs(s.vt-e.t)<2))continue;const m=free.find(s=>s.vt==null&&(e.pid?s.pid===e.pid:(player(s.pid)?.num==e.n))&&(!e.type||s.type===e.type));if(m){m.vt=e.t;k++}}return k}
 function importData(o){let n=0,first=null,hl=0,sk=0,skipG=0,vtf=0;
   for(const[k,c] of Object.entries(o.charts||{})){if(!c||!gameById(c.game)||!Array.isArray(c.shots))continue;if(!c.shots.length&&!S.charts[k]&&!c.replace){skipG=(skipG||0)+1;continue} /* video-only entry for a game not logged here */const cur=S.charts[k]??={game:c.game,team:c.team,shots:[]};if(c.replace&&c.shots.length)cur.shots=[]; // a code made to replace this game's shots
-    const ids=new Set(cur.shots.map(s=>s.id));
+    const ids=new Set(cur.shots.map(s=>s.id)),old=[...cur.shots]; // duplicates are looked for only among shots that were here before this import
     const near=(a,b)=>!a&&!b||a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<12;
-    const dup=x=>cur.shots.find(q=>q.id!==x.id&&q.pid===x.pid&&q.type===x.type&&q.res===x.res&&(x.vt!=null&&q.vt!=null?Math.abs(q.vt-x.vt)<3:near(q.c,x.c)&&near(q.g,x.g))); // same shot logged twice (app + extension)
+    const dup=x=>old.find(q=>q.id!==x.id&&q.pid===x.pid&&q.type===x.type&&q.res===x.res&&(x.vt!=null&&q.vt!=null?Math.abs(q.vt-x.vt)<3:near(q.c,x.c)&&near(q.g,x.g))); // same shot logged twice (app + extension)
     for(const s of c.shots){if(!s||!TYPES[s.type]||!['+','-','o'].includes(s.res))continue;const x={...s,id:s.id||uid()};if(!ids.has(x.id)){const q=dup(x);if(q){if(q.vt==null&&x.vt!=null)q.vt=x.vt;sk++;continue}}if(c.shared&&cur.mine)x.gk='other';if(ids.has(x.id)){const i=cur.shots.findIndex(q=>q.id===x.id);cur.shots[i]={...cur.shots[i],...x};n++;continue}cur.shots.push(x);n++}
     if(Array.isArray(c.saveT))vtf+=fillVT(cur,c.saveT,c.mine||cur.mine);
-    if(c.mine)cur.mine=true;if(c.done)cur.done=true;if(/^https:\/\/\S+$/.test(c.hlUrl||'')){if(cur.hlUrl!==c.hlUrl)hl++;cur.hlUrl=c.hlUrl}if(c.video&&/^https:\/\//.test(c.video.m3u8||'')&&vidOk(c.video))cur.video={m3u8:c.video.m3u8,page:/^https:\/\//.test(c.video.page||'')?c.video.page:''};const sl=c.saveT||c.video.saves;if(Array.isArray(sl))cur.video.saves=sl.filter(e=>e&&isFinite(e.t)&&TYPES[e.type]).map(e=>({t:+e.t,pid:String(e.pid||''),type:e.type}));save('charts',k);first??=k}
+    if(c.mine)cur.mine=true;if(c.done)cur.done=true;if(/^https:\/\/\S+$/.test(c.hlUrl||'')){if(cur.hlUrl!==c.hlUrl)hl++;cur.hlUrl=c.hlUrl}if(c.video&&/^https:\/\//.test(c.video.m3u8||'')&&vidOk(c.video))cur.video={m3u8:c.video.m3u8,page:/^https:\/\//.test(c.video.page||'')?c.video.page:''};const sl=c.saveT||(c.video&&c.video.saves);if(Array.isArray(sl)&&cur.video)cur.video.saves=sl.filter(e=>e&&isFinite(e.t)&&TYPES[e.type]).map(e=>({t:+e.t,pid:String(e.pid||''),type:e.type}));save('charts',k);first??=k}
   for(const[k,v] of Object.entries(o.over||{})){if(!S.over[k]&&v&&typeof v==='object'){S.over[k]=v;if(v.custom)S.P[k]={...v,id:k};save('players',k)}}
   return{n,first,hl,sk,skipG,vtf}}
 function xferDialog(){

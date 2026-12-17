@@ -861,13 +861,13 @@ function vPlayer(){
     <div class="chips">${Object.entries(TYPES).map(([k,v])=>{const n=cnt(s=>s.type,k);return `<button class="chip ty" style="--c:${tc(k)}" data-ft="${k}" aria-pressed="${f.types.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     <div class="chips" style="margin-top:8px">${Object.entries(BANDS).map(([k,v])=>{const n=cnt(bandOfShot,k);return `<button class="chip" data-fb="${k}" aria-pressed="${f.bands.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     <div class="chips" style="margin-top:8px">${Object.entries(STYLES).map(([k,v])=>{const n=cnt(s=>s.style||'reg',k);return `<button class="chip sm" data-fs="${k}" aria-pressed="${f.styles.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
-    ${fil?'<button class="btn" id="fclear" style="margin-top:10px">ניקוי סינון</button>':''}</div>${isTeam?'':(S.pvsh=sh,pvCard(sh,true))}<div class="grid2"><div><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
+    ${fil?'<button class="btn" id="fclear" style="margin-top:10px">ניקוי סינון</button>':''}</div><div class="grid2"><div><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
      <div class="chips" style="margin-bottom:10px"><button class="chip sm" data-fa="" aria-pressed="${!f.areas.length}">כל העמדות</button>${Object.entries(AREAS).map(([k,v])=>{const n=cnt(areaOf,k);return `<button class="chip sm" data-fa="${k}" aria-pressed="${f.areas.includes(k)}">${v} ${n}</button>`}).join('')}</div>
      ${fieldSVG('pfield',{areas:true,sel:f.areas,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזורים במגרש (אפשר כמה) כדי לסנן לפי מקום.</p></div>
    ${sec('tend',tendCard(sh))}${isTeam?'':sec('seq',seqCard(gsh))}</div>
    <div>${sec('my',myConc())}${sec('ins',`<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>`)}
 </div></div>
-  ${isTeam?'':sec('pen',penCard(all))}${sec('all',`<div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true,hl:true})}</div>`)}`
+  ${isTeam?'':sec('pen',penCard(all))}${sec('all',`<div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true,hl:true})}</div>`)}${isTeam?'':(S.pvsh=sh,pvCard(sh,true))}`
   :`${myConc()}<div class="card"><p>עוד אין זריקות ${isTeam?'לקבוצה':'לשחקן הזה'}. בחר משחק של ${esc(team(tid).name)} מ<a href="#team-${tid}">דף הקבוצה</a> ורשום אותו.</p></div>`}`;
 }
 

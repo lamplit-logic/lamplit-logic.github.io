@@ -354,7 +354,10 @@ function mergeChart(a,b,bNewer){if(!a){const m=structuredClone(b);delete m._t;de
   const order=[...(o.shots||[]),...(n.shots||[]).filter(s=>!(o.shots||[]).some(q=>q.id===s.id))].map(s=>s.id);
   m.shots=[...new Set(order)].filter(id=>!G.has(id)).map(id=>by.get(id)).sort((x,y)=>(x.at||0)-(y.at||0));
   if(gone.length)m.gone=gone;else delete m.gone;delete m._t;delete m._id;return m}
-function fbSave(col,id){if(!FB.user)return;const v=(col==='charts'?S.charts:S.over)[id];
+function fbSave(col,id){if(!FB.user)return;const key=col+id,now=Date.now(),W=FB.w||(FB.w={});const w=W[key]||(W[key]={t:0,n:0,h:''});
+  if(now-w.t<60000&&w.n>=5){clearTimeout(w.q);w.q=setTimeout(()=>{w.n=0;fbSave(col,id)},60000);return} // at most 5 writes a minute per game: a loop can't eat the daily quota
+  if(now-w.t>=60000)w.n=0;const v0=(col==='charts'?S.charts:S.over)[id],h=v0?stable(v0):'';if(h&&h===w.h)return;w.t=now;w.n++;w.h=h;
+  const v=(col==='charts'?S.charts:S.over)[id];
   if(col==='charts'&&v){const ids=new Set((v.shots||[]).map(s=>s.id)),was=FB.last[id]||[];const lost=was.filter(x=>!ids.has(x));if(lost.length)v.gone=[...new Set([...(v.gone||[]),...lost])];FB.last[id]=[...ids]}
   const ref=FB.db.collection('users').doc(FB.user.uid).collection(col==='charts'?'charts':'over').doc(hex(id));
   const p=v?ref.set({...JSON.parse(JSON.stringify(v)),_id:id,_t:Date.now()}):ref.delete();
@@ -363,7 +366,7 @@ function fbState(st,err=''){FB.state=st;FB.err=err;const b=$('#fbst');if(b)b.out
 function fbBadge(){if(!fbOk())return '';
   if(!FB.user)return `<div class="card" id="fbst" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">☁️</span><div style="flex:1;min-width:180px"><b>סנכרון בין הטלפון למחשב</b><div class="mute">מתחברים פעם אחת עם גוגל, והזריקות מופיעות לבד בכל מכשיר. הנתונים שכבר יש כאן נשמרים.</div></div><button class="btn pri" id="fbin">${FB.state==='load'?'טוען…':'התחברות עם Google'}</button>${FB.err?`<div class="mute" style="flex-basis:100%;color:var(--goal)">${esc(fbErr(FB.err))}</div>`:''}</div>`;
   return `<div class="card" id="fbst" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px"><span>${FB.state==='err'?'⚠️':'☁️✓'}</span><div style="flex:1;min-width:160px"><b>${FB.state==='err'?'הסנכרון נתקע':'מסונכרן'}</b> <span class="mute">${esc(FB.user.email||FB.user.displayName||'')}</span>${FB.state==='err'?`<div class="mute" style="color:var(--goal)">${esc(fbErr(FB.err))} הנתונים שמורים במכשיר.</div>`:''}</div><button class="btn" id="fbout">התנתקות</button></div>`}
-const fbErr=e=>/permission/i.test(e)?'אין הרשאה לשמור (כללי האבטחה בפיירבייס).':/unauthorized-domain/.test(e)?'האתר עוד לא מאושר בפיירבייס.':/popup-blocked/.test(e)?'הדפדפן חסם את חלון ההתחברות. לחץ שוב על הכפתור.':/redirect-none/.test(e)?'ההתחברות לא חזרה מגוגל. נסה שוב.':/popup-closed|cancelled/.test(e)?'החלון נסגר לפני ההתחברות.':/network|unavailable/i.test(e)?'אין חיבור לאינטרנט כרגע.':'משהו השתבש: '+e;
+const fbErr=e=>/resource-exhausted|quota/i.test(e)?'נגמרה המכסה היומית של הענן. הנתונים שמורים במכשיר ויעלו מחר.':/permission/i.test(e)?'אין הרשאה לשמור (כללי האבטחה בפיירבייס).':/unauthorized-domain/.test(e)?'האתר עוד לא מאושר בפיירבייס.':/popup-blocked/.test(e)?'הדפדפן חסם את חלון ההתחברות. לחץ שוב על הכפתור.':/redirect-none/.test(e)?'ההתחברות לא חזרה מגוגל. נסה שוב.':/popup-closed|cancelled/.test(e)?'החלון נסגר לפני ההתחברות.':/network|unavailable/i.test(e)?'אין חיבור לאינטרנט כרגע.':'משהו השתבש: '+e;
 async function fbInit(){if(!fbOk()||FB.on)return;FB.on=true;
   try{await loadJs(fbJs('app'));await Promise.all([loadJs(fbJs('auth')),loadJs(fbJs('firestore'))])}catch(e){FB.on=false;return}
   firebase.initializeApp(FBCFG);FB.auth=firebase.auth();FB.db=firebase.firestore();
@@ -374,7 +377,7 @@ function fbStart(){const u=FB.user,base=FB.db.collection('users').doc(u.uid);let
   const sub=(col,K)=>base.collection(col).onSnapshot(sn=>{let ch=false;
     for(const d of sn.docs){const v=d.data(),id=v._id;if(!id)continue;const loc=(K==='charts'?S.charts:S.over)[id];
       if(K==='charts'){const m=mergeChart(loc,v,true);FB.last[id]=(m.shots||[]).map(s=>s.id);const r={...v};delete r._t;delete r._id;
-        if(stable(m)!==stable(loc)){S.charts[id]=m;ch=true}if(stable(m)!==stable(r))fbSave('charts',id)}
+        if(stable(m)!==stable(loc)){S.charts[id]=m;ch=true}const rid=new Set((r.shots||[]).map(s=>s.id)),rg=new Set(r.gone||[]);if((m.shots||[]).some(s=>!rid.has(s.id))||(m.gone||[]).some(x=>!rg.has(x)))fbSave('charts',id)} // write back only what the cloud is missing (a field or order difference must not start a write loop with another device)
       else{const r={...v};delete r._t;delete r._id;if(!loc){S.over[id]=r;if(r.custom)S.P[id]={...r,id};ch=true}else if(stable(loc)!==stable(r)){S.over[id]={...r,...loc};fbSave('players',id)}}
       pushed.add(K+id)}
     if(first&&K==='charts'){first=false;for(const id of Object.keys(S.charts))if(!pushed.has('charts'+id))fbSave('charts',id)}

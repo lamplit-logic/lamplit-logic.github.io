@@ -381,7 +381,7 @@ function statLine(sh){const g=sh.filter(s=>s.res==='-').length;return sh.length?
 const legend=()=>`<div class="legend">${Object.entries(TYPES).map(([k,v])=>`<span><i class="sw" style="--c:${tc(k)}"></i>${v}</span>`).join('')}<span>עיגול מלא = גול</span><span><i class="sw o"></i>עיגול ריק = החטאה</span><span>✕ = מחוץ למסגרת</span><span>חץ מקווקו = מאיפה הגיע</span><span>קו מעוגל = קשת · קו מתפתל = סיבוב · קו שבור = מוקפצת</span></div>`;
 
 /* ---------- routing ---------- */
-function route(){
+function route(){pvStop();
   if(S.view==='player'&&!S.pid)S.view=S.team?'team':'teams';
   for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===S.view||((S.view==='team'||S.view==='player')&&b.dataset.v==='teams'));
   document.body.classList.toggle('haslog',S.view==='log'&&!!S.charts[S.chart]&&!S.charts[S.chart].done);
@@ -390,6 +390,44 @@ function route(){
   $('#app').innerHTML=(S.local&&S.view==='home'?'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>':'')+v();
   if($('#hlcard'))fillHL();
 }
+// player video: every shot of the player that has a time in the game's stream, grouped by court area with a title card
+const PV_ORDER=['LW','RW','L69','R69','L9','R9','C69','C9','P',''];
+function pvList(sh){const L=sh.filter(s=>s.vt!=null&&S.charts[s.key]?.video?.m3u8).map(s=>({...s,ar:areaOf(s),src:S.charts[s.key].video.m3u8}));
+  return L.sort((a,b)=>PV_ORDER.indexOf(a.ar)-PV_ORDER.indexOf(b.ar)||(a.date+String(a.at)).localeCompare(b.date+String(b.at)))}
+const resWord=s=>s.res==='-'?'גול':s.res==='o'?'החוצה':(S.charts[s.key]?.mine&&s.gk!=='other'?'עצירה':'החטאה');
+function pvCard(sh,miss){const L=pvList(sh);if(!L.length)return miss?`<div class="card"><h3>🎬 הזריקות שלו בווידאו</h3><p class="mute" style="margin:0">${!sh.length?'אין זריקות לפי הסינון.':'לזריקות האלה אין עדיין זמן בסרטון.'} זריקות שנרשמות בתוסף לכרום, תוך כדי צפייה בפיקסלוט, יופיעו כאן כסרטון.</p></div>`:'';
+  const groups=[];for(const[i,s] of L.entries()){const g=groups.at(-1);if(g&&g.ar===s.ar)g.items.push([i,s]);else groups.push({ar:s.ar,items:[[i,s]]})}
+  return `<div class="card" id="pvcard"><h3>🎬 הזריקות שלו בווידאו <span class="mute" style="font-weight:400">· ${L.length} זריקות, לפי עמדות${L.length<sh.length?` (${sh.length-L.length} בלי זמן בסרטון)`:''}</span></h3>
+  <div id="pvbox" style="position:relative;aspect-ratio:16/9;max-height:70vh;background:#000;border-radius:12px;overflow:hidden;cursor:pointer"><video id="pvv" playsinline preload="none" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></video>
+   <div id="pvt" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;background:rgb(0 0 0/.55);font-weight:800;font-size:22px;text-shadow:0 2px 8px #000;padding:10px">▶ ${L.length} זריקות</div>
+   <div id="pvl" style="position:absolute;inset-inline:0;bottom:0;padding:6px 10px;color:#fff;background:linear-gradient(transparent,rgb(0 0 0/.75));font-weight:600;font-size:14px" hidden></div></div>
+  <div id="pvbar" style="height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden;direction:ltr"><div style="height:100%;width:0;background:var(--acc)"></div></div>
+  <div class="chips" style="margin-top:8px;align-items:center"><button type="button" class="btn" id="pvprev">⏮</button><button type="button" class="btn pri" id="pvplay">▶ לנגן</button><button type="button" class="btn" id="pvnext">⏭</button></div>
+  <div style="margin-top:8px">${groups.map(g=>`<div style="margin-top:6px"><b>${esc(areaName(g.ar)||'בלי עמדה')}</b> <span class="mute">· ${g.items.length}</span><div class="chips" style="margin-top:4px">${g.items.map(([i,s])=>`<button type="button" class="chip sm" data-pv="${i}" style="border-color:${s.res==='-'?'var(--goal)':'var(--line)'}">${fmtDate(s.date).slice(0,5)} · ${TYPES[s.type]} · ${resWord(s)}</button>`).join('')}</div></div>`).join('')}</div>
+  <p class="mute" style="margin:6px 0 0">הסינון למעלה (עמדות, סוג, משחקים) קובע מה מתנגן. כל זריקה: ${S.reelPad[0]} שניות לפני הסימון עד ${S.reelPad[1]} אחריו.</p></div>`}
+let PV=null;
+function pvStop(){if(!PV)return;try{PV.v.pause()}catch(e){}if(PV.hls)PV.hls.destroy();PV=null}
+async function pvLoad(src){const R=PV,v=R.v;if(R.src===src)return;R.src=src;v.preload='auto';if(R.hls){R.hls.destroy();R.hls=null}
+  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=src;return}
+  if(!window.Hls){try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)})}catch(e){toast('לא הצלחתי לטעון את נגן הווידאו');return}}
+  if(!Hls.isSupported()){toast('הדפדפן הזה לא מנגן את הסרטון');return}
+  R.hls=new Hls({maxBufferLength:12});R.hls.loadSource(src);R.hls.attachMedia(v);R.hls.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal)toast('הווידאו של המשחק לא זמין בפיקסלוט')})}
+async function pvGo(i){const R=PV;if(!R)return;R.i=Math.max(0,Math.min(R.L.length-1,i));R.end=0;const s=R.L[R.i],prev=R.L[R.i-1];
+  const t=$('#pvt'),l=$('#pvl'),p=player(s.pid),g=gameById(s.game);
+  if(t){const head=!prev||prev.ar!==s.ar;if(head){const n=R.L.filter(x=>x.ar===s.ar).length;t.innerHTML=`<div>${esc(areaName(s.ar)||'בלי עמדה')}<div style="font-size:15px;font-weight:600;margin-top:4px">${n} ${n===1?'זריקה':'זריקות'}</div></div>`;t.hidden=false;t.style.display='grid';clearTimeout(R.tt);R.tt=setTimeout(()=>{t.hidden=true;t.style.display='none'},1800)}else{t.hidden=true;t.style.display='none'}}
+  if(l){l.hidden=false;l.textContent=`${R.i+1}/${R.L.length} · ${g?fmtDate(g.date)+' נגד '+team(opp(g,s.team)).name:''} · ${TYPES[s.type]}${s.style&&s.style!=='reg'&&STYLES[s.style]?' '+STYLES[s.style]:''} · ${resWord(s)}`}
+  document.querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pv===R.i));
+  await pvLoad(s.src);const v=R.v,go=()=>{v.currentTime=Math.max(0,s.vt-S.reelPad[0]);v.play().catch(()=>{})};if(v.readyState>0)go();else v.addEventListener('loadedmetadata',go,{once:true})}
+function pvStart(sh,i=0){const v=$('#pvv');if(!v)return;if(!PV||PV.v!==v){pvStop();PV={v,L:pvList(sh),i:0,src:null,hls:null};
+  v.addEventListener('timeupdate',()=>{const R=PV;if(!R||R.v!==v)return;const s=R.L[R.i];if(!s)return;const L0=S.reelPad[0]+S.reelPad[1],f=Math.min(1,Math.max(0,(v.currentTime-(s.vt-S.reelPad[0]))/L0)),b=$('#pvbar div');if(b)b.style.width=((R.i+f)/R.L.length*100)+'%';
+    if(v.currentTime>=s.vt+S.reelPad[1]&&!v.seeking){if(R.i+1<R.L.length)pvGo(R.i+1);else{v.pause();R.end=1;const l=$('#pvl');if(l)l.textContent='סוף הזריקות'}}})}
+  pvGo(i)}
+document.addEventListener('click',e=>{const t=e.target.closest('#pvplay,#pvprev,#pvnext,#pvbox,[data-pv]');if(!t||!S.pvsh)return;
+  const on=PV&&PV.v===$('#pvv');
+  if(t.dataset.pv!=null)return on?pvGo(+t.dataset.pv):pvStart(S.pvsh,+t.dataset.pv);
+  if(!on)return pvStart(S.pvsh,0);
+  if(t.id==='pvprev'||t.id==='pvnext')return pvGo(PV.i+(t.id==='pvnext'?1:-1));
+  if(PV.end)return pvGo(0);const v=PV.v;v.paused?v.play().catch(()=>{}):v.pause()});
 // highlights video per game: the file stays on this device (IndexedDB); a link works on every device
 const VDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('gkstats-vid',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const vOp=async(m,...a)=>{const db=await VDB();return new Promise((res,rej)=>{const q=db.transaction('v',m==='get'?'readonly':'readwrite').objectStore('v')[m](...a);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
@@ -578,6 +616,7 @@ function vHome(){
    <button class="tile" id="help2"><span class="ic">?</span><span><b>איך משתמשים</b><small>סיור קצר שמראה כל מסך.</small></span></button>
    <a class="tile" href="#photo"><span class="ic">📷</span><span><b>רישום מתמונה</b><small>מצלמים דף שרשמת ביד, והזריקות נכנסות לבד.</small></span></a>
    <button class="tile" id="xfer"><span class="ic">⇅</span><span><b>גיבוי וייבוא</b><small>להדביק קישור או קוד של משחק שקיבלת מחבר, או לגבות את הנתונים שלך.</small></span></button>
+   <a class="tile" href="https://lamplit-logic.github.io/handball/ext/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ic">🧩</span><span><b>התוסף למחשב</b><small>רישום תוך כדי צפייה בפיקסלוט, וסרטון עצירות. להורדה והתקנה בכרום</small></span></a>
    <button class="tile" id="a2hs"><span class="ic">📲</span><span><b>להוסיף למסך הבית</b><small>שייפתח בלחיצה אחת, כמו אפליקציה.</small></span></button></div>`;
 }
 function vTeams(){
@@ -771,7 +810,7 @@ function vPlayer(){
     <div class="chips">${Object.entries(TYPES).map(([k,v])=>{const n=cnt(s=>s.type,k);return `<button class="chip ty" style="--c:${tc(k)}" data-ft="${k}" aria-pressed="${f.types.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     <div class="chips" style="margin-top:8px">${Object.entries(BANDS).map(([k,v])=>{const n=cnt(bandOfShot,k);return `<button class="chip" data-fb="${k}" aria-pressed="${f.bands.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
     <div class="chips" style="margin-top:8px">${Object.entries(STYLES).map(([k,v])=>{const n=cnt(s=>s.style||'reg',k);return `<button class="chip sm" data-fs="${k}" aria-pressed="${f.styles.includes(k)}"${n?'':' disabled'}>${v} ${n}</button>`}).join('')}</div>
-    ${fil?'<button class="btn" id="fclear" style="margin-top:10px">ניקוי סינון</button>':''}</div><div class="grid2"><div><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
+    ${fil?'<button class="btn" id="fclear" style="margin-top:10px">ניקוי סינון</button>':''}</div>${isTeam?'':(S.pvsh=sh,pvCard(sh,true))}<div class="grid2"><div><div class="card"><h3>${fil?'הזריקות לפי הסינון':'כל הזריקות'} <span class="mute">(${sh.length})</span>${f.areas.map(a=>` <span class="pill" style="--c:var(--blue)">${esc(areaName(a))}</span>`).join('')}</h3>
      <div class="chips" style="margin-bottom:10px"><button class="chip sm" data-fa="" aria-pressed="${!f.areas.length}">כל העמדות</button>${Object.entries(AREAS).map(([k,v])=>{const n=cnt(areaOf,k);return `<button class="chip sm" data-fa="${k}" aria-pressed="${f.areas.includes(k)}">${v} ${n}</button>`}).join('')}</div>
      ${fieldSVG('pfield',{areas:true,sel:f.areas,lines:shotLines(sh,{num:true,hl:true,hlId:S.hl}),heat:heatOf(sh)})}${hlInfo(sh)}${legend()}<p class="mute" style="margin:6px 0 0">לחץ על מספר של זריקה כדי לראות רק אותה ואת המהלך שלה. לחץ על אזורים במגרש (אפשר כמה) כדי לסנן לפי מקום.</p></div>
    ${sec('tend',tendCard(sh))}${isTeam?'':sec('seq',seqCard(gsh))}</div>

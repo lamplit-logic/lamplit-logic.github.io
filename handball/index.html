@@ -330,6 +330,7 @@ const hex=x=>Array.from(new TextEncoder().encode(x)).map(b=>b.toString(16).padSt
 const colPath=col=>col==='charts'?'data/users/'+S.uid:'data/users/'+S.uid+'/lists/players';
 function save(col,id){
   localSave(); // a copy always stays on this phone too
+  fbSave(col,id);
   if(!S.db)return;
   const key=col+'/'+id,q=(Q[key]??={}),ref=S.db.doc(colPath(col)+'/'+hex(id));
   if(q.busy){q.dirty=true;return}
@@ -338,6 +339,55 @@ function save(col,id){
     q.busy=false;if(q.dirty)run()};
   run();
 }
+
+/* ---------- cloud sync (Firebase, only on the standalone site): one copy per Google account, merged by shot id ---------- */
+const FBCFG={apiKey:"AIzaSyCEL2ieQlDIzzjubAXoON7tU4BwhE-ktws",authDomain:"gk-stats-4efa8.firebaseapp.com",projectId:"gk-stats-4efa8",storageBucket:"gk-stats-4efa8.firebasestorage.app",messagingSenderId:"207694123611",appId:"1:207694123611:web:79394d889b0249d37ee57e"};
+const FB={on:false,user:null,db:null,auth:null,last:{},state:'off',err:''};
+const FBV='10.14.1',fbJs=n=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}-compat.js`;
+const fbOk=()=>S.local&&/^(lamplit-logic\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const loadJs=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=rej;document.head.append(sc)});
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(q=>[q,x[q]])):x);
+// shots: union by id, minus ids deleted on any device (gone); for the same id the newer document wins
+function mergeChart(a,b,bNewer){if(!a){const m=structuredClone(b);delete m._t;delete m._id;return m}if(!b)return a;
+  const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])],G=new Set(gone),[o,n]=bNewer?[a,b]:[b,a];
+  const m={...o,...n},by=new Map();for(const s of o.shots||[])by.set(s.id,s);for(const s of n.shots||[])by.set(s.id,{...by.get(s.id),...s});
+  const order=[...(o.shots||[]),...(n.shots||[]).filter(s=>!(o.shots||[]).some(q=>q.id===s.id))].map(s=>s.id);
+  m.shots=[...new Set(order)].filter(id=>!G.has(id)).map(id=>by.get(id)).sort((x,y)=>(x.at||0)-(y.at||0));
+  if(gone.length)m.gone=gone;else delete m.gone;delete m._t;delete m._id;return m}
+function fbSave(col,id){if(!FB.user)return;const v=(col==='charts'?S.charts:S.over)[id];
+  if(col==='charts'&&v){const ids=new Set((v.shots||[]).map(s=>s.id)),was=FB.last[id]||[];const lost=was.filter(x=>!ids.has(x));if(lost.length)v.gone=[...new Set([...(v.gone||[]),...lost])];FB.last[id]=[...ids]}
+  const ref=FB.db.collection('users').doc(FB.user.uid).collection(col==='charts'?'charts':'over').doc(hex(id));
+  const p=v?ref.set({...JSON.parse(JSON.stringify(v)),_id:id,_t:Date.now()}):ref.delete();
+  p.then(()=>fbState('ok')).catch(e=>{console.warn(e);fbState('err',e.code||e.message)})}
+function fbState(st,err=''){FB.state=st;FB.err=err;const b=$('#fbst');if(b)b.outerHTML=fbBadge()}
+function fbBadge(){if(!fbOk())return '';
+  if(!FB.user)return `<div class="card" id="fbst" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">☁️</span><div style="flex:1;min-width:180px"><b>סנכרון בין הטלפון למחשב</b><div class="mute">מתחברים פעם אחת עם גוגל, והזריקות מופיעות לבד בכל מכשיר. הנתונים שכבר יש כאן נשמרים.</div></div><button class="btn pri" id="fbin">${FB.state==='load'?'טוען…':'התחברות עם Google'}</button>${FB.err?`<div class="mute" style="flex-basis:100%;color:var(--goal)">${esc(fbErr(FB.err))}</div>`:''}</div>`;
+  return `<div class="card" id="fbst" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px"><span>${FB.state==='err'?'⚠️':'☁️✓'}</span><div style="flex:1;min-width:160px"><b>${FB.state==='err'?'הסנכרון נתקע':'מסונכרן'}</b> <span class="mute">${esc(FB.user.email||FB.user.displayName||'')}</span>${FB.state==='err'?`<div class="mute" style="color:var(--goal)">${esc(fbErr(FB.err))} הנתונים שמורים במכשיר.</div>`:''}</div><button class="btn" id="fbout">התנתקות</button></div>`}
+const fbErr=e=>/permission/i.test(e)?'אין הרשאה לשמור (כללי האבטחה בפיירבייס).':/unauthorized-domain/.test(e)?'האתר עוד לא מאושר בפיירבייס.':/popup-closed|cancelled/.test(e)?'החלון נסגר לפני ההתחברות.':/network|unavailable/i.test(e)?'אין חיבור לאינטרנט כרגע.':'משהו השתבש: '+e;
+async function fbInit(){if(!fbOk()||FB.on)return;FB.on=true;
+  try{await loadJs(fbJs('app'));await Promise.all([loadJs(fbJs('auth')),loadJs(fbJs('firestore'))])}catch(e){FB.on=false;return}
+  firebase.initializeApp(FBCFG);FB.auth=firebase.auth();FB.db=firebase.firestore();
+  try{FB.db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  try{await FB.auth.getRedirectResult()}catch(e){fbState('off',e.code||e.message)}
+  FB.auth.onAuthStateChanged(u=>{if(FB.unsub){FB.unsub.forEach(f=>f());FB.unsub=null}FB.user=u;FB.last={};if(u)fbStart();fbState(u?'ok':'off')})}
+function fbStart(){const u=FB.user,base=FB.db.collection('users').doc(u.uid);let first=true;const pushed=new Set();
+  const sub=(col,K)=>base.collection(col).onSnapshot(sn=>{let ch=false;
+    for(const d of sn.docs){const v=d.data(),id=v._id;if(!id)continue;const loc=(K==='charts'?S.charts:S.over)[id];
+      if(K==='charts'){const m=mergeChart(loc,v,true);FB.last[id]=(m.shots||[]).map(s=>s.id);const r={...v};delete r._t;delete r._id;
+        if(stable(m)!==stable(loc)){S.charts[id]=m;ch=true}if(stable(m)!==stable(r))fbSave('charts',id)}
+      else{const r={...v};delete r._t;delete r._id;if(!loc){S.over[id]=r;if(r.custom)S.P[id]={...r,id};ch=true}else if(stable(loc)!==stable(r)){S.over[id]={...r,...loc};fbSave('players',id)}}
+      pushed.add(K+id)}
+    if(first&&K==='charts'){first=false;for(const id of Object.keys(S.charts))if(!pushed.has('charts'+id))fbSave('charts',id)}
+    if(K==='over'&&!FB.ov){FB.ov=1;for(const id of Object.keys(S.over))if(!pushed.has('over'+id))fbSave('players',id)}
+    if(ch){localSave();if(S.view!=='log'||!document.activeElement||document.activeElement===document.body)route()}
+    fbState('ok')},e=>fbState('err',e.code||e.message));
+  FB.unsub=[sub('charts','charts'),sub('over','over')]}
+document.addEventListener('click',async e=>{const t=e.target.closest('#fbin,#fbout');if(!t)return;
+  if(t.id==='fbout'){await FB.auth.signOut();toast('התנתקת. הנתונים נשארים במכשיר הזה');return}
+  if(!FB.auth){fbState('load');await fbInit();if(!FB.auth)return toast('אין חיבור לאינטרנט')}
+  const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)await FB.auth.signInWithRedirect(pr);else await FB.auth.signInWithPopup(pr)}
+  catch(err){if(/popup-blocked|operation-not-supported/.test(err.code||''))return FB.auth.signInWithRedirect(pr);fbState('off',err.code||err.message)}});
 function toast(m){document.querySelector('.toast')?.remove();const b=document.createElement('div');b.className='toast';b.textContent=m;document.body.append(b);setTimeout(()=>b.remove(),1800)}
 
 async function load(){
@@ -361,7 +411,7 @@ async function load(){
   try{navigator.storage?.persist?.()}catch(e){}
   for(const[id,o] of Object.entries(S.over))if(o.custom)S.P[id]={...o,id};
   try{S.assets=await Promise.race([window.claude?.use?.('assets'),new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}
-  route();applyTheme();
+  route();applyTheme();fbInit();
   let seen=!!S.over.__intro;try{seen=seen||!!localStorage.getItem('gkstats-intro')}catch(e){}
   if(PEND){askImport(PEND);if(!seen){try{localStorage.setItem('gkstats-intro','1')}catch(e){}}return}
   if(!seen)intro();
@@ -387,7 +437,7 @@ function route(){pvStop();
   document.body.classList.toggle('haslog',S.view==='log'&&!!S.charts[S.chart]&&!S.charts[S.chart].done);
   if(!S.L)return;
   const v={home:vHome,photo:vPhoto,teams:vTeams,team:vTeam,player:vPlayer,games:vGames,log:vLog,me:vMe}[S.view]||vHome;
-  $('#app').innerHTML=(S.local&&S.view==='home'?'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>':'')+v();
+  $('#app').innerHTML=(S.local&&S.view==='home'?(fbOk()?fbBadge():'<div class="banner">הנתונים שלך נשמרים במכשיר הזה. כדאי לפתוח את האפליקציה תמיד מאותו טלפון ואותו דפדפן.</div>'):'')+v();
   if($('#hlcard'))fillHL();
 }
 // player video: every shot of the player that has a time in the game's stream, grouped by court area with a title card

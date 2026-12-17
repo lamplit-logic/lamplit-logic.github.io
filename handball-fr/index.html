@@ -349,10 +349,10 @@ const loadJs=u=>new Promise((res,rej)=>{const sc=document.createElement('script'
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(q=>[q,x[q]])):x);
 // shots: union by id, minus ids deleted on any device (gone); for the same id the newer document wins
 function mergeChart(a,b,bNewer){if(!a){const m=structuredClone(b);delete m._t;delete m._id;return m}if(!b)return a;
-  const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])],G=new Set(gone),[o,n]=bNewer?[a,b]:[b,a];
+  const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone),[o,n]=bNewer?[a,b]:[b,a];
   const m={...o,...n},by=new Map();for(const s of o.shots||[])by.set(s.id,s);for(const s of n.shots||[])by.set(s.id,{...by.get(s.id),...s});
   const order=[...(o.shots||[]),...(n.shots||[]).filter(s=>!(o.shots||[]).some(q=>q.id===s.id))].map(s=>s.id);
-  m.shots=[...new Set(order)].filter(id=>!G.has(id)).map(id=>by.get(id)).sort((x,y)=>(x.at||0)-(y.at||0));
+  m.shots=[...new Set(order)].filter(id=>!G.has(id)).map(id=>by.get(id)).sort((x,y)=>(x.at||0)-(y.at||0)||(x.id<y.id?-1:x.id>y.id?1:0));
   if(gone.length)m.gone=gone;else delete m.gone;delete m._t;delete m._id;return m}
 function fbSave(col,id){if(!FB.user)return;const key=col+id,now=Date.now(),W=FB.w||(FB.w={});const w=W[key]||(W[key]={t:0,n:0,h:''});
   if(now-w.t<60000&&w.n>=5){clearTimeout(w.q);w.q=setTimeout(()=>{w.n=0;fbSave(col,id)},60000);return} // at most 5 writes a minute per game: a loop can't eat the daily quota

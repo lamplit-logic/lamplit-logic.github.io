@@ -893,7 +893,7 @@ function vPlayer(){
    ${sec('tend',tendCard(sh))}${isTeam?'':sec('seq',seqCard(gsh))}</div>
    <div>${sec('my',myConc())}${sec('ins',`<div class="card"><h3>מסקנות אוטומטיות</h3><ul class="ins lg">${insights(sh).map(x=>`<li>${x}</li>`).join('')||'<li>אין זריקות בסינון הזה.</li>'}</ul></div>`)}
 </div></div>
-  ${isTeam?'':sec('pen',penCard(all))}${sec('all',`<div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true,hl:true})}</div>`)}${isTeam?'':(S.pvsh=all.filter(s=>!f.games?.length||f.games.includes(s.game)),pvCard(S.pvsh,true,S.pid))}`
+  ${isTeam?'':sec('pen',penCard(all))}${isTeam?'':(S.pvsh=all.filter(s=>!f.games?.length||f.games.includes(s.game)),pvCard(S.pvsh,true,S.pid))}${sec('all',`<div class="card"><h3>כל הזריקות לפי הסדר</h3>${shotTable(sh,{game:true,del:true,hl:true})}</div>`)}`
   :`${myConc()}<div class="card"><p>עוד אין זריקות ${isTeam?'לקבוצה':'לשחקן הזה'}. בחר משחק של ${esc(team(tid).name)} מ<a href="#team-${tid}">דף הקבוצה</a> ורשום אותו.</p></div>`}`;
 }
 

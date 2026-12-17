@@ -363,12 +363,12 @@ function fbState(st,err=''){FB.state=st;FB.err=err;const b=$('#fbst');if(b)b.out
 function fbBadge(){if(!fbOk())return '';
   if(!FB.user)return `<div class="card" id="fbst" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">☁️</span><div style="flex:1;min-width:180px"><b>סנכרון בין הטלפון למחשב</b><div class="mute">מתחברים פעם אחת עם גוגל, והזריקות מופיעות לבד בכל מכשיר. הנתונים שכבר יש כאן נשמרים.</div></div><button class="btn pri" id="fbin">${FB.state==='load'?'טוען…':'התחברות עם Google'}</button>${FB.err?`<div class="mute" style="flex-basis:100%;color:var(--goal)">${esc(fbErr(FB.err))}</div>`:''}</div>`;
   return `<div class="card" id="fbst" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px"><span>${FB.state==='err'?'⚠️':'☁️✓'}</span><div style="flex:1;min-width:160px"><b>${FB.state==='err'?'הסנכרון נתקע':'מסונכרן'}</b> <span class="mute">${esc(FB.user.email||FB.user.displayName||'')}</span>${FB.state==='err'?`<div class="mute" style="color:var(--goal)">${esc(fbErr(FB.err))} הנתונים שמורים במכשיר.</div>`:''}</div><button class="btn" id="fbout">התנתקות</button></div>`}
-const fbErr=e=>/permission/i.test(e)?'אין הרשאה לשמור (כללי האבטחה בפיירבייס).':/unauthorized-domain/.test(e)?'האתר עוד לא מאושר בפיירבייס.':/popup-closed|cancelled/.test(e)?'החלון נסגר לפני ההתחברות.':/network|unavailable/i.test(e)?'אין חיבור לאינטרנט כרגע.':'משהו השתבש: '+e;
+const fbErr=e=>/permission/i.test(e)?'אין הרשאה לשמור (כללי האבטחה בפיירבייס).':/unauthorized-domain/.test(e)?'האתר עוד לא מאושר בפיירבייס.':/popup-blocked/.test(e)?'הדפדפן חסם את חלון ההתחברות. לחץ שוב על הכפתור.':/redirect-none/.test(e)?'ההתחברות לא חזרה מגוגל. נסה שוב.':/popup-closed|cancelled/.test(e)?'החלון נסגר לפני ההתחברות.':/network|unavailable/i.test(e)?'אין חיבור לאינטרנט כרגע.':'משהו השתבש: '+e;
 async function fbInit(){if(!fbOk()||FB.on)return;FB.on=true;
   try{await loadJs(fbJs('app'));await Promise.all([loadJs(fbJs('auth')),loadJs(fbJs('firestore'))])}catch(e){FB.on=false;return}
   firebase.initializeApp(FBCFG);FB.auth=firebase.auth();FB.db=firebase.firestore();
   try{FB.db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-  try{await FB.auth.getRedirectResult()}catch(e){fbState('off',e.code||e.message)}
+  try{const r=await FB.auth.getRedirectResult();if(localStorage.getItem('gkstatsfr-fbredir')&&!(r&&r.user))fbState('off','redirect-none')}catch(e){fbState('off',e.code||e.message)}localStorage.removeItem('gkstatsfr-fbredir');
   FB.auth.onAuthStateChanged(u=>{if(FB.unsub){FB.unsub.forEach(f=>f());FB.unsub=null}FB.user=u;FB.last={};if(u)fbStart();fbState(u?'ok':'off')})}
 function fbStart(){const u=FB.user,base=FB.db.collection('users').doc(u.uid);let first=true;const pushed=new Set();
   const sub=(col,K)=>base.collection(col).onSnapshot(sn=>{let ch=false;
@@ -386,8 +386,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('#fbin,#fbo
   if(t.id==='fbout'){await FB.auth.signOut();toast('התנתקת. הנתונים נשארים במכשיר הזה');return}
   if(!FB.auth){fbState('load');await fbInit();if(!FB.auth)return toast('אין חיבור לאינטרנט')}
   const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-  try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)await FB.auth.signInWithRedirect(pr);else await FB.auth.signInWithPopup(pr)}
-  catch(err){if(/popup-blocked|operation-not-supported/.test(err.code||''))return FB.auth.signInWithRedirect(pr);fbState('off',err.code||err.message)}});
+  localStorage.removeItem('gkstatsfr-fbredir');
+  try{await FB.auth.signInWithPopup(pr)}
+  catch(err){fbState('off',err.code||err.message)}});
 function toast(m){document.querySelector('.toast')?.remove();const b=document.createElement('div');b.className='toast';b.textContent=m;document.body.append(b);setTimeout(()=>b.remove(),1800)}
 
 async function load(){
